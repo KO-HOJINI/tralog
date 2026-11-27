@@ -1,0 +1,45 @@
+const asyncHandler = require("express-async-handler");
+const Schedule = require("../models/scheduleModel");
+const httpError = require("../utils/httpError");
+
+// 로그인한 사람이 이 일정에서 어떤 역할인지: owner | edit | read | admin | null
+const getRole = (schedule, user) => {
+  if (schedule.owner.equals(user.id)) return "owner";
+  const companion = schedule.companions.find((c) => c.user.equals(user.id));
+  if (companion) return companion.role;
+  if (user.role === "admin") return "admin";
+  return null;
+};
+
+// 권한 판단은 이 미들웨어 한 곳에서 (계획서 권한표)
+// allowed: 허용할 역할 목록, 예) ["owner", "edit"]
+// Model: 장소·가계부·사진처럼 :id가 일정이 아닌 경우 그 모델. 문서를 찾아 문서의 schedule로 권한을 확인
+const checkScheduleAccess = (allowed, Model) =>
+  asyncHandler(async (req, res, next) => {
+    let scheduleId = req.params.id || req.body?.scheduleId;
+
+    if (Model) {
+      const doc = await Model.findById(req.params.id);
+      if (!doc) {
+        throw httpError(404, "대상을 찾을 수 없습니다.");
+      }
+      req.doc = doc;
+      scheduleId = doc.schedule;
+    }
+
+    const schedule = await Schedule.findById(scheduleId);
+    if (!schedule) {
+      throw httpError(404, "일정을 찾을 수 없습니다.");
+    }
+
+    const role = getRole(schedule, req.user);
+    if (!allowed.includes(role)) {
+      throw httpError(403, "이 일정에 대한 권한이 없습니다.");
+    }
+
+    req.schedule = schedule;
+    req.scheduleRole = role;
+    next();
+  });
+
+module.exports = checkScheduleAccess;

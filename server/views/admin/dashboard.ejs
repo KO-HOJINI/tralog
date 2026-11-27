@@ -1,0 +1,23 @@
+<%- include('../include/_header') %>
+
+  <main>
+    <p class="summary">회원 <strong><%= userCount %>명</strong>이 일정 <strong><%= scheduleCount %>개</strong>를 만들었어요.</p>
+    <p class="muted"><%= admin.username %> 계정으로 로그인했어요.</p>
+
+    <h2>지역별 일정</h2>
+    <% if (regions.length === 0) { %>
+    <p class="muted">아직 등록된 일정이 없어요. 회원이 일정을 만들면 지역별로 여기에 쌓여요.</p>
+    <% } else { %>
+    <ul class="bars">
+      <% regions.forEach(r => { %>
+      <li>
+        <span><%= r.region %></span>
+        <span class="bar"><span style="width: <%= (r.count / regions[0].count) * 100 %>%"></span></span>
+        <span class="count"><%= r.count %></span>
+      </li>
+      <% }); %>
+    </ul>
+    <% } %>
+  </main>
+
+<%- include('../include/_footer') %>

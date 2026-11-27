@@ -1,0 +1,48 @@
+<%- include('../include/_header') %>
+
+  <main>
+    <h1>일정 관리</h1>
+
+    <form action="/admin/schedules" method="GET" class="search" role="search">
+      <input type="text" name="q" value="<%= q %>" placeholder="제목이나 지역으로 찾기" aria-label="제목이나 지역으로 찾기">
+      <button type="submit">찾기</button>
+    </form>
+
+    <% if (schedules.length === 0) { %>
+    <p class="muted"><%= q ? `"${q}"와 일치하는 일정이 없어요.` : "아직 등록된 일정이 없어요." %></p>
+    <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>제목</th>
+            <th>지역</th>
+            <th>기간</th>
+            <th>상태</th>
+            <th>만든 사람</th>
+            <th><span class="muted">삭제</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% schedules.forEach(schedule => { %>
+          <tr>
+            <td><%= schedule.title %></td>
+            <td><%= schedule.region %></td>
+            <td><%= schedule.startDate.toLocaleDateString("ko-KR") %> ~ <%= schedule.endDate.toLocaleDateString("ko-KR") %></td>
+            <td><%= schedule.status === "completed" ? "다녀옴" : "계획 중" %></td>
+            <td><%= schedule.owner ? schedule.owner.username : "(탈퇴한 회원)" %></td>
+            <td class="actions">
+              <form action="/admin/schedules/<%= schedule._id %>?_method=DELETE" method="POST"
+                    onsubmit="return confirm('일정과 장소·가계부·사진을 모두 삭제할까요?')">
+                <button type="submit" class="delete">삭제</button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </main>
+
+<%- include('../include/_footer') %>

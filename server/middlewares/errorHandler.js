@@ -1,0 +1,42 @@
+const titles = {
+  400: "Bad Request",
+  401: "Unauthorized",
+  403: "Forbidden",
+  404: "Not Found",
+  409: "Conflict",
+  413: "Payload Too Large",
+  500: "Internal Server Error",
+};
+
+// 모든 에러가 모이는 곳: API는 { title, message } JSON, 관리자 화면은 error.ejs
+const errorHandler = (err, req, res, next) => {
+  let status = err.status || err.statusCode || 500;
+  let message = err.message;
+
+  // 몽구스 에러를 상태 코드로 바꿈
+  if (err.name === "ValidationError") {
+    status = 400;
+    message = Object.values(err.errors)
+      .map((e) => e.message)
+      .join(" ");
+  } else if (err.name === "CastError") {
+    status = 404;
+    message = "잘못된 id입니다.";
+  } else if (err.code === 11000) {
+    status = 409;
+    message = "이미 등록된 값입니다.";
+  }
+
+  if (status >= 500) {
+    console.error(err);
+    message = "서버 오류가 발생했습니다.";
+  }
+
+  const title = titles[status] || "Error";
+  if (req.originalUrl.startsWith("/admin")) {
+    return res.status(status).render("error",{ title, message, status });
+  }
+  res.status(status).json({ title, message });
+};
+
+module.exports = errorHandler;

@@ -1,0 +1,50 @@
+<%- include('../include/_header') %>
+
+  <main>
+    <h1>회원 관리</h1>
+
+    <form action="/admin/users" method="GET" class="search" role="search">
+      <input type="text" name="q" value="<%= q %>" placeholder="아이디로 찾기" aria-label="아이디로 찾기">
+      <button type="submit">찾기</button>
+    </form>
+
+    <% if (users.length === 0) { %>
+    <p class="muted"><%= q ? `"${q}"와 일치하는 아이디가 없어요.` : "아직 가입한 회원이 없어요." %></p>
+    <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>아이디</th>
+            <th>이름</th>
+            <th>이메일</th>
+            <th>권한</th>
+            <th>가입일</th>
+            <th><span class="muted">삭제</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(user => { %>
+          <tr>
+            <td><%= user.username %></td>
+            <td><%= user.name %></td>
+            <td><%= user.email %></td>
+            <td><%= user.role === "admin" ? "관리자" : "회원" %></td>
+            <td><%= user.createdAt.toLocaleDateString("ko-KR") %></td>
+            <td class="actions">
+              <% if (String(user._id) !== admin.id) { %>
+              <form action="/admin/users/<%= user._id %>?_method=DELETE" method="POST"
+                    onsubmit="return confirm('이 회원과 회원이 만든 일정을 모두 삭제할까요?')">
+                <button type="submit" class="delete">삭제</button>
+              </form>
+              <% } %>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </main>
+
+<%- include('../include/_footer') %>
