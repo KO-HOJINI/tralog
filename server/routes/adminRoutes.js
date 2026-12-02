@@ -9,6 +9,7 @@ const {
   logout,
   getDashboard,
   getUsers,
+  updateUserRole,
   deleteUser,
   getSchedules,
   deleteSchedule,
@@ -19,7 +20,7 @@ router.route("/logout").get(logout);
 
 router.route("/").get(checkAdmin, getDashboard);
 router.route("/users").get(checkAdmin, getUsers);
-router.route("/users/:id").delete(checkAdmin, deleteUser);
+router.route("/users/:id").put(checkAdmin, updateUserRole).delete(checkAdmin, deleteUser);
 router.route("/schedules").get(checkAdmin, getSchedules);
 router.route("/schedules/:id").delete(checkAdmin, deleteSchedule);
 

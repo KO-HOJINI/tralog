@@ -80,6 +80,25 @@ const getUsers = asyncHandler(async (req, res) => {
   res.render("admin/users", { title: "회원 관리", admin: req.user, users, q });
 });
 
+//@desc 회원 권한 변경 (회원 목록의 폼에서 "user" 또는 "admin" 선택)
+//@route PUT /admin/users/:id
+const updateUserRole = asyncHandler(async (req, res) => {
+  const { role } = req.body || {};
+  if (role !== "user" && role !== "admin") {
+    throw httpError(400, "권한은 user 또는 admin입니다.");
+  }
+  const user = await User.findById(req.params.id);
+  if (!user) {
+    throw httpError(404, "회원을 찾을 수 없습니다.");
+  }
+  // 로그인한 관리자가 자기 권한을 내려 관리자 화면에서 쫓겨나는 일을 막음
+  if (String(user._id) === String(req.user.id)) {
+    throw httpError(400, "로그인한 관리자 자신의 권한은 바꿀 수 없습니다.");
+  }
+  await User.findByIdAndUpdate(user._id, { role }, { new: true });
+  res.redirect("/admin/users");
+});
+
 //@desc 회원 삭제: 소유 일정과 하위 데이터, 대표사진 삭제, 다른 일정의 일행에서 제거
 //@route DELETE /admin/users/:id
 const deleteUser = asyncHandler(async (req, res) => {
@@ -142,6 +161,7 @@ module.exports = {
   logout,
   getDashboard,
   getUsers,
+  updateUserRole,
   deleteUser,
   getSchedules,
   deleteSchedule,

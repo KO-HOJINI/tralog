@@ -50,7 +50,7 @@ npm test                    # 스모크 테스트 (tralog_test DB를 비우고 �
 
 ## 관리자 화면
 
-`/admin/login` → `/admin`(대시보드) · `/admin/users` · `/admin/schedules`. 삭제는 폼 POST + `?_method=DELETE`(method-override).
+`/admin/login` → `/admin`(대시보드) · `/admin/users` · `/admin/schedules`. 회원 권한 변경(`PUT /admin/users/:id`, 일반 회원 ↔ 관리자, 자기 자신 제외)과 삭제는 폼 POST + `?_method=PUT`·`?_method=DELETE`(method-override).
 회원 삭제 시 그 회원의 일정과 하위 데이터, 대표사진을 지우고 다른 일정의 일행 목록에서도 뺀다.
 
 ## React 화면 (`../client`)

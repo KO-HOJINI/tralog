@@ -9,6 +9,8 @@
 - `server/` 전체 구현: 모델 6개, 미들웨어 4개(checkLogin·checkScheduleAccess·checkAdmin·errorHandler), 계획서 API 전부(김재현 담당분 포함), 관리자 EJS 4화면 + error.ejs, 관리자 생성 스크립트, 스모크 테스트 56개 통과. API 목록·공통 규칙은 `server/README.md` [C]
 - React 연결 [C]: 서버를 강의 코드 방식으로 다시 씀, 사진 일정 선택 항목(개인 사진), 지난학기 React를 `client/`로 옮기고 서버 호출을 `client/src/api/`로 모음, 빌드는 `server/public`, 관리자 EJS를 React 디자인으로. 지난학기 네이버 키를 `.env`에 넣고 브라우저로 회원가입~나만의 지도·관리자 화면까지 확인, 스모크 70개 통과
 
+- 평가기준·지난학기 감점 보완 [C]: TimelineSection·AccountBookSection의 서버 호출을 useTimeline·useAccountBook 훅으로 분리(감점: 컴포넌트에 fetch 핸들러 과밀), 관리자 회원 권한 변경 폼(PUT, EJS 수정 폼, 스모크 4개 추가), 보고서용 `docs/데이터흐름.md`(감점: 데이터 흐름 서술 부족)·`docs/AI활용내역.md`(평가기준 5번), 지도 범위 여백 수정. 브라우저로 확인
+
 ## 진행 중
 - 없음
 
@@ -17,7 +19,7 @@
 - GitHub 저장소 만들고 연결 → push (지금은 로컬 git만)
 - 실제 DB(tralog)에 관리자 계정 만들기: `cd server; npm run create-admin -- <아이디> <비밀번호>`
 - (보류) 좁은 화면에서 일행 "추가" 버튼·가계부 입력칸이 눌림(지난학기부터 있던 레이아웃). 주소창 해시를 직접 바꾸면 화면이 안 바뀜(기존 동작)
-- 15주: Postman 통합 테스트, 결과보고서, 발표 자료
+- 15주: Postman 통합 테스트, 결과보고서, 발표 자료. 보고서에 docs/데이터흐름.md·docs/AI활용내역.md 내용 반영. AI 활용은 실제 작업 범위대로 적을 것(서버 전체를 Claude Code와 함께 작성)
 
 ## 결정과 이유
 - 하이브리드: 사용자 화면은 기존 React 재사용, 관리자 화면만 EJS. 평가기준의 EJS 렌더링 점수 + 지난 작업 활용

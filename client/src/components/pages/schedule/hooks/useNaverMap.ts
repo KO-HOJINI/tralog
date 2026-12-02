@@ -14,7 +14,7 @@ import { type PlaceMarker } from "../NaverMapContainer";
 // 네이버 지도 SDK 타입 선언 (※ AI 도움)
 interface NaverMap {
   setCenter: (latlng: NaverLatLng) => void;
-  fitBounds: (bounds: NaverLatLngBounds, padding?: number) => void;
+  fitBounds: (bounds: NaverLatLngBounds, margin?: { top: number; right: number; bottom: number; left: number }) => void;
 }
 interface NaverLatLngBounds {
   extend: (latlng: NaverLatLng) => NaverLatLngBounds;
@@ -172,7 +172,7 @@ export function useNaverMap({
       } else {
         const bounds = new naver.maps.LatLngBounds();
         sortedPlaces.forEach((p) => bounds.extend(new naver.maps.LatLng(p.lat!, p.lng!)));
-        mapInstanceRef.current.fitBounds(bounds, 60);
+        mapInstanceRef.current.fitBounds(bounds, { top: 60, right: 60, bottom: 60, left: 60 });
       }
     }
 

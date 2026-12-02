@@ -180,6 +180,12 @@ const main = async () => {
     await expect("회원 목록", call("admin2", "GET", "/admin/users?q=bo"), 200);
     await expect("일정 목록", call("admin2", "GET", "/admin/schedules"), 200);
     const bob = await User.findOne({ username: "bob" });
+    await expect("회원 권한 변경 (폼 + method-override)", call("admin2", "POST", `/admin/users/${bob._id}?_method=PUT`, { role: "admin" }, true), 302);
+    assert.equal((await User.findById(bob._id)).role, "admin");
+    await expect("잘못된 권한 값", call("admin2", "POST", `/admin/users/${bob._id}?_method=PUT`, { role: "owner" }, true), 400);
+    const adminUser = await User.findOne({ username: "admin" });
+    await expect("자기 권한 변경", call("admin2", "POST", `/admin/users/${adminUser._id}?_method=PUT`, { role: "user" }, true), 400);
+    await expect("권한 되돌리기", call("admin2", "POST", `/admin/users/${bob._id}?_method=PUT`, { role: "user" }, true), 302);
     await expect("회원 삭제 (폼 + method-override)", call("admin2", "POST", `/admin/users/${bob._id}?_method=DELETE`, {}, true), 302);
     await expect("삭제된 회원의 일정", call("alice", "GET", `/api/schedules/${copy.data._id}`), 404);
     const notFound = await expect("관리자 없는 회원 삭제", call("admin2", "POST", `/admin/users/${bob._id}?_method=DELETE`, {}, true), 404);

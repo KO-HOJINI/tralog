@@ -395,6 +395,35 @@ td form {
   margin: 0;
 }
 
+/* 회원 권한 변경 폼 */
+.role-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.select {
+  height: 32px;
+  padding: 0 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  color: var(--dark);
+  font: inherit;
+  font-size: 13px;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.btn-small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
 /* 권한, 상태 표시 (React의 badge) */
 .badge {
   display: inline-block;

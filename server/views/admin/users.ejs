@@ -1,11 +1,11 @@
-<%# users.ejs - 회원 목록, 검색, 삭제 %>
+<%# users.ejs - 회원 목록, 검색, 권한 변경, 삭제 %>
 <%- include('../include/_header') %>
 
   <main class="page">
     <div class="page-head">
       <div>
         <h1>회원 관리</h1>
-        <p class="caption">회원을 삭제하면 그 회원이 만든 일정과 사진도 함께 지워져요</p>
+        <p class="caption">권한을 바꾸거나 회원을 삭제할 수 있어요. 삭제하면 그 회원이 만든 일정과 사진도 함께 지워져요</p>
       </div>
       <%- include('../include/_tabs') %>
     </div>
@@ -37,7 +37,17 @@
             <td><%= user.name %></td>
             <td class="sub"><%= user.email %></td>
             <td>
-              <span class="badge <%= user.role === 'admin' ? 'badge-primary' : '' %>"><%= user.role === "admin" ? "관리자" : "회원" %></span>
+              <% if (String(user._id) === String(admin.id)) { %>
+              <span class="badge badge-primary">관리자</span>
+              <% } else { %>
+              <form action="/admin/users/<%= user._id %>?_method=PUT" method="POST" class="role-form">
+                <select class="select" name="role" aria-label="<%= user.username %> 권한">
+                  <option value="user" <%= user.role === "user" ? "selected" : "" %>>회원</option>
+                  <option value="admin" <%= user.role === "admin" ? "selected" : "" %>>관리자</option>
+                </select>
+                <button type="submit" class="btn btn-white btn-small">변경</button>
+              </form>
+              <% } %>
             </td>
             <td class="sub"><%= user.createdAt.toLocaleDateString("ko-KR") %></td>
             <td class="actions">
