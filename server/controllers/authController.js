@@ -21,7 +21,7 @@ const findUserByLogin = async (username, password) => {
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     throw httpError(400, "아이디와 비밀번호를 입력해 주세요.");
   }
-  const user = await User.findOne({ username }).select("+password");
+  const user = await User.findOne({ username });
   if (!user) {
     throw httpError(401, "일치하는 사용자가 없습니다.");
   }

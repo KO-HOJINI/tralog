@@ -108,6 +108,7 @@ const main = async () => {
     await expect("남의 일정 조회", call("bob", "GET", `/api/schedules/${sid}`), 403);
     await expect("bob 읽기 초대", call("alice", "POST", `/api/schedules/${sid}/companions`, { username: "bob", role: "read" }), 201);
     await expect("carol 편집 초대", call("alice", "POST", `/api/schedules/${sid}/companions`, { username: "carol", role: "edit" }), 201);
+    await expect("잘못된 권한값", call("alice", "POST", `/api/schedules/${sid}/companions`, { username: "bob", role: "owner" }), 400);
     await expect("없는 아이디 초대", call("alice", "POST", `/api/schedules/${sid}/companions`, { username: "ghost" }), 404);
     const detail = await expect("읽기 일행 조회", call("bob", "GET", `/api/schedules/${sid}`), 200);
     assert.equal(detail.data.myRole, "read");
@@ -117,6 +118,8 @@ const main = async () => {
     assert.equal(shared.data.length, 1);
     await expect("읽기 일행 수정", call("bob", "PUT", `/api/schedules/${sid}`, { title: "x" }), 403);
     await expect("읽기 일행 장소 수정", call("bob", "PUT", `/api/places/${p.data._id}`, { memo: "x" }), 403);
+    await expect("잘못된 상태값", call("carol", "PUT", `/api/schedules/${sid}`, { status: "done" }), 400);
+    await expect("제목 비우기", call("carol", "PUT", `/api/schedules/${sid}`, { title: "" }), 400);
     await expect("편집 일행 수정", call("carol", "PUT", `/api/schedules/${sid}`, { title: "제주 여행", status: "completed" }), 200);
     const up = await expect("편집 일행 장소 수정", call("carol", "PUT", `/api/places/${p.data._id}`, { memo: "일출 보기", schedule: "000000000000000000000000" }), 200);
     assert.equal(up.data.memo, "일출 보기");
@@ -133,12 +136,28 @@ const main = async () => {
     assert.equal(copyDetail.data.places.length, 1);
     assert.equal(copyDetail.data.expenses.length, 0);
     assert.equal(copyDetail.data.myRole, "owner");
-    await expect("대표사진 등록", call("alice", "PUT", `/api/map/covers/${encodeURIComponent("제주")}`, { imageData: "data:image/png;base64,BBBB" }), 200);
+    await expect("대표사진 등록", call("alice", "PUT", `/api/map/covers/${encodeURIComponent("제주")}`, { imageData: "data:image/png;base64,BBBB" }), 201);
     await expect("대표사진 교체", call("alice", "PUT", `/api/map/covers/${encodeURIComponent("제주")}`, { imageData: "data:image/png;base64,CCCC" }), 200);
     const map = await expect("나만의 지도", call("alice", "GET", "/api/map"), 200);
-    assert.deepEqual(map.data.regions, [{ region: "제주", count: 1 }]);
+    assert.deepEqual(map.data.regions, [{ region: "제주", count: 1, visited: true }]);
     assert.equal(map.data.covers.length, 1);
     assert.equal(map.data.covers[0].imageData, "data:image/png;base64,CCCC");
+
+    console.log("개인 사진");
+    const mine = await expect("일정 없이 개인 사진 업로드", call("alice", "POST", "/api/photos", { region: "부산", imageData: "data:image/png;base64,DDDD" }), 201);
+    await expect("지역 없이 개인 사진", call("alice", "POST", "/api/photos", { imageData: "data:image/png;base64,DDDD" }), 400);
+    const busan = await expect("지역 사진 조회", call("alice", "GET", `/api/map/${encodeURIComponent("부산")}`), 200);
+    assert.equal(busan.data.photos.length, 1);
+    assert.equal(busan.data.photos[0].canDelete, true);
+    const jeju = await expect("일정 사진 조회", call("bob", "GET", `/api/map/${encodeURIComponent("제주")}`), 200);
+    assert.equal(jeju.data.photos.length, 1, "읽기 일행도 일정 사진을 봄");
+    assert.equal(jeju.data.photos[0].canDelete, false, "읽기 일행은 삭제 불가");
+    const bobBusan = await expect("남의 개인 사진은 안 보임", call("bob", "GET", `/api/map/${encodeURIComponent("부산")}`), 200);
+    assert.equal(bobBusan.data.photos.length, 0);
+    await expect("남의 개인 사진 삭제", call("bob", "DELETE", `/api/photos/${mine.data._id}`), 403);
+    const map2 = await expect("개인 사진 지역도 방문 표시", call("alice", "GET", "/api/map"), 200);
+    assert.ok(map2.data.regions.some((r) => r.region === "부산" && r.visited));
+    await expect("개인 사진 삭제", call("alice", "DELETE", `/api/photos/${mine.data._id}`), 200);
 
     console.log("삭제");
     await expect("일행 해제", call("alice", "DELETE", `/api/schedules/${sid}/companions/${detail.data.companions[0].user._id}`), 200);
@@ -156,7 +175,7 @@ const main = async () => {
     const login = await expect("관리자 로그인", call("admin2", "POST", "/admin/login", { username: "admin", password: "admin1234" }, true), 302);
     assert.equal(login.location, "/admin");
     const dash = await expect("대시보드", call("admin2", "GET", "/admin"), 200);
-    assert.ok(dash.data.includes("4명"), "회원 수 표시");
+    assert.ok(dash.data.includes(">4</span>명"), "회원 수 표시");
     await expect("회원 목록", call("admin2", "GET", "/admin/users?q=bo"), 200);
     await expect("일정 목록", call("admin2", "GET", "/admin/schedules"), 200);
     const bob = await User.findOne({ username: "bob" });

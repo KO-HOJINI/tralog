@@ -1,9 +1,12 @@
 <%- include('./include/_header') %>
 
-  <main>
-    <h1><%= status %> <%= title %></h1>
-    <p><%= message %></p>
-    <p><a href="/admin">대시보드로 돌아가기</a></p>
+  <main class="page">
+    <section class="error-box box">
+      <span class="number"><%= status %></span>
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+      <a class="btn btn-primary" href="/admin">대시보드로 돌아가기</a>
+    </section>
   </main>
 
 <%- include('./include/_footer') %>

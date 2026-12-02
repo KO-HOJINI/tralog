@@ -6,13 +6,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "아이디를 입력해 주세요."],
       unique: true,
-      trim: true,
     },
-    // bcrypt 해시. select: false라서 조회 결과에 기본으로 빠짐 (로그인할 때만 +password로 가져옴)
+    // bcrypt 해시 (ch12). 응답에는 authController의 toUserJson으로 비밀번호를 빼고 보냄
     password: {
       type: String,
       required: [true, "비밀번호를 입력해 주세요."],
-      select: false,
     },
     name: {
       type: String,
@@ -25,9 +23,9 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "이메일을 입력해 주세요."],
     },
+    // "user" 또는 "admin"
     role: {
       type: String,
-      enum: ["user", "admin"],
       default: "user",
     },
   },

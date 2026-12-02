@@ -4,8 +4,8 @@ const httpError = require("../utils/httpError");
 
 // 로그인한 사람이 이 일정에서 어떤 역할인지: owner | edit | read | admin | null
 const getRole = (schedule, user) => {
-  if (schedule.owner.equals(user.id)) return "owner";
-  const companion = schedule.companions.find((c) => c.user.equals(user.id));
+  if (String(schedule.owner) === String(user.id)) return "owner";
+  const companion = schedule.companions.find((c) => String(c.user) === String(user.id));
   if (companion) return companion.role;
   if (user.role === "admin") return "admin";
   return null;
@@ -13,7 +13,7 @@ const getRole = (schedule, user) => {
 
 // 권한 판단은 이 미들웨어 한 곳에서 (계획서 권한표)
 // allowed: 허용할 역할 목록, 예) ["owner", "edit"]
-// Model: 장소·가계부·사진처럼 :id가 일정이 아닌 경우 그 모델. 문서를 찾아 문서의 schedule로 권한을 확인
+// Model: 장소·가계부처럼 :id가 일정이 아닌 경우 그 모델. 문서를 찾아 문서의 schedule로 권한을 확인
 const checkScheduleAccess = (allowed, Model) =>
   asyncHandler(async (req, res, next) => {
     let scheduleId = req.params.id || req.body?.scheduleId;
@@ -42,4 +42,4 @@ const checkScheduleAccess = (allowed, Model) =>
     next();
   });
 
-module.exports = checkScheduleAccess;
+module.exports = { checkScheduleAccess, getRole };

@@ -5,28 +5,43 @@ const pick = require("../utils/pick");
 require("dotenv").config();
 
 const PLACE_FIELDS = ["day", "order", "visitTime", "placeName", "memo", "lat", "lng"];
+const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+// 장소 값 검사 (ch9처럼 컨트롤러에서 확인). 수정할 때는 보낸 값만 검사
+const checkPlace = (data) => {
+  if (data.day !== undefined && !(Number(data.day) >= 1)) {
+    throw httpError(400, "day는 1 이상이어야 합니다.");
+  }
+  if (data.visitTime !== undefined && !TIME_FORMAT.test(data.visitTime)) {
+    throw httpError(400, "방문 시간은 HH:MM 형식이어야 합니다.");
+  }
+  if (data.placeName !== undefined && !data.placeName) {
+    throw httpError(400, "장소 이름을 입력해 주세요.");
+  }
+};
 
 //@desc Create place
 //@route POST /api/schedules/:id/places
 const createPlace = asyncHandler(async (req, res) => {
-  const place = await Place.create({ ...pick(req.body, PLACE_FIELDS), schedule: req.schedule._id });
+  const data = pick(req.body, PLACE_FIELDS);
+  checkPlace(data);
+  const place = await Place.create({ ...data, schedule: req.schedule._id });
   res.status(201).json(place);
 });
 
 //@desc Update place
 //@route PUT /api/places/:id
 const updatePlace = asyncHandler(async (req, res) => {
-  const place = await Place.findByIdAndUpdate(req.doc._id, pick(req.body, PLACE_FIELDS), {
-    new: true,
-    runValidators: true,
-  });
+  const data = pick(req.body, PLACE_FIELDS);
+  checkPlace(data);
+  const place = await Place.findByIdAndUpdate(req.doc._id, data, { new: true });
   res.status(200).json(place);
 });
 
 //@desc Delete place
 //@route DELETE /api/places/:id
 const deletePlace = asyncHandler(async (req, res) => {
-  await req.doc.deleteOne();
+  await Place.findByIdAndDelete(req.doc._id);
   res.status(200).json({ message: "장소를 삭제했습니다." });
 });
 

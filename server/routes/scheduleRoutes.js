@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const checkLogin = require("../middlewares/checkLogin");
-const checkScheduleAccess = require("../middlewares/checkScheduleAccess");
+const { checkScheduleAccess } = require("../middlewares/checkScheduleAccess");
 const {
   getSchedules,
   createSchedule,

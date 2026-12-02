@@ -1,25 +1,64 @@
 const asyncHandler = require("express-async-handler");
-const Schedule = require("../models/scheduleModel");
+const Photo = require("../models/photoModel");
 const MapCover = require("../models/mapCoverModel");
 const httpError = require("../utils/httpError");
+const { getRole } = require("../middlewares/checkScheduleAccess");
+const { findMySchedules } = require("./scheduleController");
 
-//@desc 나만의 지도: 지역별 일정 수와 대표사진
+const EDIT = ["owner", "edit"];
+
+//@desc 나만의 지도: 지역별 일정 수, 다녀왔는지(visited), 대표사진
+//      다녀온 지역 = 완료했거나 종료일이 지난 일정이 있는 지역, 또는 개인 사진을 올린 지역
 //@route GET /api/map
 const getMap = asyncHandler(async (req, res) => {
-  const schedules = await Schedule.find(
-    { $or: [{ owner: req.user.id }, { "companions.user": req.user.id }] },
-    "region"
-  );
-  const counts = {};
-  schedules.forEach((s) => {
-    counts[s.region] = (counts[s.region] || 0) + 1;
-  });
-  const covers = await MapCover.find({ user: req.user.id }, "region imageData");
+  const regions = [];
+  const findRegion = (name) => {
+    let item = regions.find((r) => r.region === name);
+    if (!item) {
+      item = { region: name, count: 0, visited: false };
+      regions.push(item);
+    }
+    return item;
+  };
 
-  res.status(200).json({
-    regions: Object.entries(counts).map(([region, count]) => ({ region, count })),
-    covers,
+  const today = new Date();
+  const schedules = await findMySchedules(req.user.id);
+  schedules.forEach((s) => {
+    const item = findRegion(s.region);
+    item.count += 1;
+    if (s.status === "completed" || s.endDate < today) item.visited = true;
   });
+
+  const personalPhotos = await Photo.find({ uploader: req.user.id, schedule: null });
+  personalPhotos.forEach((p) => {
+    findRegion(p.region).visited = true;
+  });
+
+  const covers = await MapCover.find({ user: req.user.id });
+  res.status(200).json({
+    regions,
+    covers: covers.map((c) => ({ region: c.region, imageData: c.imageData })),
+  });
+});
+
+//@desc 한 지역의 사진: 내 일정(주인·일행)의 사진 + 내 개인 사진, 대표사진
+//@route GET /api/map/:region
+const getRegion = asyncHandler(async (req, res) => {
+  const region = req.params.region;
+  const photos = [];
+
+  const schedules = await findMySchedules(req.user.id);
+  for (const s of schedules.filter((s) => s.region === region)) {
+    const canDelete = EDIT.includes(getRole(s, req.user));
+    const list = await Photo.find({ schedule: s._id }).sort({ createdAt: 1 });
+    list.forEach((p) => photos.push({ _id: p._id, imageData: p.imageData, schedule: s._id, canDelete }));
+  }
+
+  const personal = await Photo.find({ uploader: req.user.id, schedule: null, region }).sort({ createdAt: 1 });
+  personal.forEach((p) => photos.push({ _id: p._id, imageData: p.imageData, schedule: null, canDelete: true }));
+
+  const cover = await MapCover.findOne({ user: req.user.id, region });
+  res.status(200).json({ region, photos, coverImage: cover ? cover.imageData : null });
 });
 
 //@desc 지역 대표사진 등록·교체 (없으면 새로 만듦)
@@ -29,12 +68,14 @@ const putCover = asyncHandler(async (req, res) => {
   if (!imageData) {
     throw httpError(400, "사진 데이터가 없습니다.");
   }
-  const cover = await MapCover.findOneAndUpdate(
-    { user: req.user.id, region: req.params.region },
-    { imageData },
-    { new: true, upsert: true, runValidators: true }
-  );
-  res.status(200).json(cover);
+  const region = req.params.region;
+  const cover = await MapCover.findOne({ user: req.user.id, region });
+  if (cover) {
+    const updated = await MapCover.findByIdAndUpdate(cover._id, { imageData }, { new: true });
+    return res.status(200).json(updated);
+  }
+  const created = await MapCover.create({ user: req.user.id, region, imageData });
+  res.status(201).json(created);
 });
 
-module.exports = { getMap, putCover };
+module.exports = { getMap, getRegion, putCover };

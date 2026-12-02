@@ -1,12 +1,21 @@
+/* 관리자 화면 스타일: 사용자 화면(React)의 색·글꼴·둥근 박스·알약 버튼을 그대로 따름 */
 :root {
-  --ink: #1d2a33;
-  --muted: #5f6f78;
-  --paper: #f6f8f7;
-  --surface: #ffffff;
-  --line: #d5dde0;
-  --sea: #2b6f8a;
-  --sea-soft: #d8e8ee;
-  --danger: #b23a32;
+  --primary: #0d9488;
+  --primary-hover: #0f766e;
+  --primary-soft: #ccfbf1;
+  --dark: #0f172a;
+  --gray: #475569;
+  --muted: #94a3b8;
+  --background: #f8fafc;
+  --white: #ffffff;
+  --line: #e2e8f0;
+  --line-soft: #f1f5f9;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+
+  --radius-box: 32px;
+  --radius-btn: 24px;
 }
 
 * {
@@ -15,192 +24,335 @@
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: "IBM Plex Sans KR", sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  /* 한국어를 단어(어절) 단위로 줄바꿈 */
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--dark);
+  font-family: "Noto Sans KR", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  /* 한국어를 어절 단위로 줄바꿈 */
   word-break: keep-all;
 }
 
-a {
-  color: var(--sea);
-}
-
-:focus-visible {
-  outline: 2px solid var(--sea);
-  outline-offset: 2px;
-}
-
-/* 상단 바 */
-.topbar {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.topbar-inner {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.wordmark {
-  color: var(--paper);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
-}
-
-.wordmark span {
-  font-weight: 400;
-  opacity: 0.7;
-}
-
-.nav {
-  display: flex;
-  gap: 20px;
-}
-
-.nav a {
-  color: var(--paper);
-  text-decoration: none;
-  opacity: 0.75;
-}
-
-.nav a:hover,
-.nav a[aria-current="page"] {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-
-/* 본문 */
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 40px 16px 64px;
-}
-
 h1 {
-  font-size: 1.75rem;
-  line-height: 1.3;
-  margin: 0 0 24px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 34px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 h2 {
-  font-size: 1.125rem;
-  margin: 40px 0 16px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.muted {
-  color: var(--muted);
+a {
+  color: var(--primary);
 }
 
-/* 대시보드 요약 문장 */
-.summary {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: 300;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  margin: 0 0 8px;
-  max-width: 26ch;
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-.summary strong {
+.caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--gray);
+}
+
+.logo {
+  font-family: "Urbanist", sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.01em;
+  color: var(--dark);
+  text-decoration: none;
+}
+
+.number {
+  font-family: "Urbanist", sans-serif;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-/* 지역별 일정 막대 */
-.bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: 640px;
+/* 흰 박스 (React의 box-white) */
+.box {
+  background: var(--white);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-box);
+  box-shadow:
+    0 8px 20px -4px rgba(15, 23, 42, 0.04),
+    0 3px 8px -1px rgba(15, 23, 42, 0.02);
 }
 
-.bars li {
+/* 버튼 (React의 btn-primary · btn-white · btn-danger) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-white {
+  background: var(--white);
+  color: var(--gray);
+  border: 1px solid var(--line);
+}
+
+.btn-white:hover {
+  background: var(--background);
+}
+
+.btn-dark {
+  background: var(--gray);
+  color: var(--white);
+}
+
+.btn-danger {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-line);
+}
+
+.btn-danger:hover {
+  background: #fee2e2;
+}
+
+/* 입력칸 (React의 input-custom) */
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  color: var(--dark);
+  font: inherit;
+  box-shadow: 0 2px 4px 0 rgba(15, 23, 42, 0.015);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+/* 상단 바 (React의 NavBar) */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: 24px;
+}
+
+.navbar-inner {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 72px;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar-user p {
+  margin: 0;
+  color: var(--gray);
+}
+
+.navbar-user strong {
+  color: var(--dark);
+}
+
+.navbar-user a {
+  color: var(--dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* 본문 */
+.page {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 제목 + 탭 줄 (React 일정 편집 화면의 헤더 버튼 영역) */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 4px;
+}
+
+.page-head h1 + .caption {
+  margin-top: 2px;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px;
+}
+
+.tabs .btn {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+.tabs .btn[aria-current="page"] {
+  background: var(--gray);
+  color: var(--white);
+  border-color: var(--gray);
+}
+
+/* 대시보드 */
+.dashboard {
   display: grid;
-  grid-template-columns: 6em 1fr 3em;
+  grid-template-columns: minmax(260px, 2fr) 3fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* 요약 카드 (React 대시보드의 민트 지도 카드) */
+.summary-card {
+  padding: 32px;
+  border-radius: var(--radius-box);
+  background: linear-gradient(135deg, #e6f7f4 0%, #cbece7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.summary-card p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.summary-card .number {
+  font-size: 36px;
+  color: var(--primary-hover);
+}
+
+.summary-card .caption {
+  margin-top: 20px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+.panel {
+  padding: 24px 28px;
+}
+
+.panel h2 + .caption {
+  margin-top: 2px;
+}
+
+/* 지역별 일정 게이지 (React 달성률 게이지) */
+.gauges {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gauges li {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 2.5em;
   align-items: center;
   gap: 12px;
-  padding: 6px 0;
 }
 
-.bar {
-  height: 14px;
-  background: var(--sea-soft);
-  border-radius: 2px;
+.gauges .region {
+  font-weight: 700;
 }
 
-.bar span {
+.gauge {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.gauge span {
   display: block;
   height: 100%;
-  background: var(--sea);
-  border-radius: 2px;
+  border-radius: 999px;
+  background: var(--primary);
 }
 
-.bars .count {
+.gauges .number {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+
+.empty {
+  margin: 20px 0 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
 }
 
 /* 검색 */
 .search {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
-  max-width: 420px;
-}
-
-input[type="text"],
-input[type="password"] {
-  flex: 1;
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-}
-
-button {
-  padding: 9px 16px;
-  border: 1px solid var(--sea);
-  border-radius: 4px;
-  background: var(--sea);
-  color: var(--surface);
-  font: inherit;
-  cursor: pointer;
-}
-
-button.delete {
-  padding: 4px 12px;
-  border-color: var(--danger);
-  background: transparent;
-  color: var(--danger);
-}
-
-button.delete:hover {
-  background: var(--danger);
-  color: var(--surface);
+  width: min(420px, 100%);
 }
 
 /* 표 */
-.table-wrap {
+.table-box {
+  padding: 8px 12px;
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
 }
 
 table {
@@ -211,19 +363,27 @@ table {
 th,
 td {
   text-align: left;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-soft);
   white-space: nowrap;
 }
 
 th {
-  color: var(--muted);
+  font-size: 12px;
   font-weight: 500;
-  font-size: 0.875rem;
+  color: var(--gray);
 }
 
 tr:last-child td {
   border-bottom: 0;
+}
+
+td.strong {
+  font-weight: 700;
+}
+
+td.sub {
+  color: var(--gray);
 }
 
 td.actions {
@@ -234,24 +394,118 @@ td form {
   margin: 0;
 }
 
-/* 로그인 */
+/* 권한 · 상태 표시 (React의 badge) */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  background: var(--line-soft);
+  color: var(--gray);
+}
+
+.badge-primary {
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--primary);
+}
+
+/* 로그인 (React 로그인 화면) */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #f0fdfa;
+}
+
 .login {
-  max-width: 340px;
-  margin: 12vh auto 0;
+  width: min(448px, 100%);
+  padding: 40px;
 }
 
-.login label {
+.login .logo {
   display: block;
-  margin: 16px 0 6px;
-  font-size: 0.9375rem;
+  text-align: center;
 }
 
-.login button {
+.login > .caption {
+  text-align: center;
+  margin: 4px 0 32px;
+}
+
+.field + .field {
+  margin-top: 20px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.field .input {
+  height: 48px;
+}
+
+.login .btn {
   width: 100%;
-  margin-top: 24px;
+  height: 48px;
+  margin-top: 32px;
 }
 
 .error {
+  margin: 0 0 20px;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  background: var(--danger-soft);
   color: var(--danger);
-  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+/* 에러 화면 */
+.error-box {
+  padding: 40px;
+  max-width: 560px;
+}
+
+.error-box .number {
+  font-size: 48px;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.error-box h1 {
+  margin-top: 12px;
+}
+
+.error-box p {
+  margin: 8px 0 24px;
+  color: var(--gray);
+}
+
+@media (max-width: 760px) {
+  .navbar {
+    padding-top: 16px;
+  }
+
+  .navbar-inner {
+    padding: 12px 20px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card,
+  .panel,
+  .login {
+    padding: 24px;
+  }
+
+  .tabs {
+    padding: 10px 14px;
+    overflow-x: auto;
+  }
 }

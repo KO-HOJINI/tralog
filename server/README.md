@@ -31,7 +31,7 @@ npm test                    # 스모크 테스트 (tralog_test DB를 비우고 �
 | 내 정보 (계획서 외 추가) | GET /api/auth/me | 로그인 |
 | 일정 목록 · 검색 | GET /api/schedules, ?q=제목·지역 | 내 일정 + 공유받은 일정 |
 | 일정 생성 | POST /api/schedules | 로그인 |
-| 일정 상세 | GET /api/schedules/:id | 주인 · 일행 · 관리자. 장소·가계부·사진·일행·`myRole` 포함 |
+| 일정 상세 | GET /api/schedules/:id → `{ schedule, myRole, companions, places, expenses, photos }` | 주인 · 일행 · 관리자 |
 | 일정 수정 | PUT /api/schedules/:id | 주인 · 편집 일행 |
 | 일정 삭제 | DELETE /api/schedules/:id | 주인 · 관리자 (장소·가계부·사진 함께 삭제) |
 | 장소 추가 | POST /api/schedules/:id/places | 주인 · 편집 일행 |
@@ -42,12 +42,24 @@ npm test                    # 스모크 테스트 (tralog_test DB를 비우고 �
 | 일행 초대 · 권한 변경 | POST /api/schedules/:id/companions `{ username, role }` | 주인 |
 | 일행 해제 | DELETE /api/schedules/:id/companions/:userId | 주인 |
 | 일정 복사 | POST /api/schedules/:id/copy | 주인 · 일행 (장소만 복사) |
-| 사진 업로드 | POST /api/photos `{ scheduleId, region, imageData }` | 주인 · 편집 일행 |
-| 사진 삭제 | DELETE /api/photos/:id | 주인 · 편집 일행 |
-| 나만의 지도 | GET /api/map → `{ regions: [{ region, count }], covers }` | 로그인 |
+| 사진 업로드 | POST /api/photos `{ scheduleId?, region, imageData }` | 일정 사진: 주인 · 편집 일행 / `scheduleId` 없으면 개인 사진 |
+| 사진 삭제 | DELETE /api/photos/:id | 일정 사진: 주인 · 편집 일행 / 개인 사진: 올린 사람 |
+| 나만의 지도 | GET /api/map → `{ regions: [{ region, count, visited }], covers }` | 로그인 |
+| 지역 사진 (계획서 외 추가) | GET /api/map/:region → `{ region, photos: [{ _id, imageData, schedule, canDelete }], coverImage }` | 로그인 (내 일정 사진 + 내 개인 사진) |
 | 대표사진 등록 · 교체 | PUT /api/map/covers/:region `{ imageData }` | 로그인 |
 
 ## 관리자 화면
 
 `/admin/login` → `/admin`(대시보드) · `/admin/users` · `/admin/schedules`. 삭제는 폼 POST + `?_method=DELETE`(method-override).
 회원 삭제 시 그 회원의 일정과 하위 데이터, 대표사진을 지우고 다른 일정의 일행 목록에서도 뺀다.
+
+## React 화면 (`../client`)
+
+```
+cd ../client
+npm install
+npm run dev     # http://localhost:5173, /api는 3000번 서버로 프록시 (서버를 먼저 켜기)
+npm run build   # 결과를 server/public에 씀 → npm start 한 서버가 http://localhost:3000 에서 바로 제공
+```
+
+서버 호출은 모두 `client/src/api/`에 모여 있다. 네이버 지도는 NCP 콘솔의 Web 서비스 URL에 접속 주소(`http://localhost:3000` 등)가 등록돼 있어야 뜬다.

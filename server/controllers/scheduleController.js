@@ -6,60 +6,100 @@ const Photo = require("../models/photoModel");
 const User = require("../models/userModel");
 const httpError = require("../utils/httpError");
 const pick = require("../utils/pick");
+const deleteAll = require("../utils/deleteAll");
 
 const SCHEDULE_FIELDS = ["title", "region", "startDate", "endDate", "status"];
+const STATUS = ["planning", "completed"];
+const ROLES = ["read", "edit"];
 
-// 검색어의 . * ( 같은 정규식 기호를 글자 그대로 찾도록 바꿈
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// 일정 값 검사 (ch9처럼 컨트롤러에서 확인). data는 저장될 값 전체
+const checkSchedule = (data) => {
+  if (!data.title || !data.region || !data.startDate || !data.endDate) {
+    throw httpError(400, "제목, 지역, 시작일, 종료일을 모두 입력해 주세요.");
+  }
+  if (new Date(data.endDate) < new Date(data.startDate)) {
+    throw httpError(400, "종료일은 시작일보다 빠를 수 없습니다.");
+  }
+  if (data.status !== undefined && !STATUS.includes(data.status)) {
+    throw httpError(400, "상태는 planning 또는 completed입니다.");
+  }
+};
 
-// MongoDB에는 연쇄 삭제가 없어서 하위 컬렉션을 직접 정리 (관리자 삭제에서도 사용)
-const deleteScheduleCascade = (scheduleId) =>
-  Promise.all([
-    Place.deleteMany({ schedule: scheduleId }),
-    Expense.deleteMany({ schedule: scheduleId }),
-    Photo.deleteMany({ schedule: scheduleId }),
-    Schedule.deleteOne({ _id: scheduleId }),
-  ]);
+// 일정과 장소·가계부·사진을 함께 삭제 (관리자 삭제에서도 사용)
+const deleteScheduleCascade = async (scheduleId) => {
+  await deleteAll(Place, { schedule: scheduleId });
+  await deleteAll(Expense, { schedule: scheduleId });
+  await deleteAll(Photo, { schedule: scheduleId });
+  await Schedule.findByIdAndDelete(scheduleId);
+};
+
+// 로그인한 회원이 주인이거나 일행인 일정 (나만의 지도에서도 사용)
+const findMySchedules = async (userId) => {
+  const owned = await Schedule.find({ owner: userId });
+  const shared = await Schedule.find({ "companions.user": userId });
+  return owned.concat(shared);
+};
+
+// 일행 목록에 아이디·이름을 붙임
+const getCompanionInfo = async (companions) => {
+  const result = [];
+  for (const c of companions) {
+    const user = await User.findById(c.user);
+    if (user) {
+      result.push({ user: { _id: user._id, username: user.username, name: user.name }, role: c.role });
+    }
+  }
+  return result;
+};
 
 //@desc 내 일정 + 공유받은 일정, ?q=로 제목·지역 검색
 //@route GET /api/schedules
 const getSchedules = asyncHandler(async (req, res) => {
-  const filter = { $or: [{ owner: req.user.id }, { "companions.user": req.user.id }] };
+  let schedules = await findMySchedules(req.user.id);
   if (req.query.q) {
-    const keyword = new RegExp(escapeRegex(String(req.query.q)), "i");
-    filter.$and = [{ $or: [{ title: keyword }, { region: keyword }] }];
+    const keyword = String(req.query.q).toLowerCase();
+    schedules = schedules.filter(
+      (s) => s.title.toLowerCase().includes(keyword) || s.region.toLowerCase().includes(keyword)
+    );
   }
-  const schedules = await Schedule.find(filter).sort({ startDate: -1 });
+  schedules.sort((a, b) => b.startDate - a.startDate);
   res.status(200).json(schedules);
 });
 
 //@desc Create schedule
 //@route POST /api/schedules
 const createSchedule = asyncHandler(async (req, res) => {
-  const schedule = await Schedule.create({ ...pick(req.body, SCHEDULE_FIELDS), owner: req.user.id });
+  const data = pick(req.body, SCHEDULE_FIELDS);
+  checkSchedule(data);
+  const schedule = await Schedule.create({ ...data, owner: req.user.id });
   res.status(201).json(schedule);
 });
 
-//@desc 일정 상세: 장소·가계부·사진·일행과 내 역할(myRole) 포함
+//@desc 일정 상세: 일행·장소·가계부·사진과 내 역할(myRole)
 //@route GET /api/schedules/:id
 const getSchedule = asyncHandler(async (req, res) => {
-  const schedule = await req.schedule.populate("companions.user", "username name");
-  const [places, expenses, photos] = await Promise.all([
-    Place.find({ schedule: schedule._id }).sort({ day: 1, order: 1 }),
-    Expense.find({ schedule: schedule._id }).sort({ day: 1, createdAt: 1 }),
-    Photo.find({ schedule: schedule._id }).sort({ createdAt: 1 }),
-  ]);
-  res.status(200).json({ ...schedule.toObject(), myRole: req.scheduleRole, places, expenses, photos });
+  const schedule = req.schedule;
+  const companions = await getCompanionInfo(schedule.companions);
+  const places = await Place.find({ schedule: schedule._id }).sort({ day: 1, visitTime: 1 });
+  const expenses = await Expense.find({ schedule: schedule._id }).sort({ day: 1, createdAt: 1 });
+  const photos = await Photo.find({ schedule: schedule._id }).sort({ createdAt: 1 });
+  res.status(200).json({ schedule, myRole: req.scheduleRole, companions, places, expenses, photos });
 });
 
 //@desc Update schedule
 //@route PUT /api/schedules/:id
 const updateSchedule = asyncHandler(async (req, res) => {
-  const schedule = req.schedule;
-  Object.assign(schedule, pick(req.body, SCHEDULE_FIELDS));
-  // 시작일만 바꿔도 "종료일 ≥ 시작일" 검증이 돌도록 표시
-  schedule.markModified("endDate");
-  await schedule.save();
+  const old = req.schedule;
+  const data = pick(req.body, SCHEDULE_FIELDS);
+  // 바뀌지 않는 값은 기존 값으로 채워서 검사 (시작일만 바꿔도 종료일과 비교)
+  checkSchedule({
+    title: old.title,
+    region: old.region,
+    startDate: old.startDate,
+    endDate: old.endDate,
+    ...data,
+  });
+  const schedule = await Schedule.findByIdAndUpdate(old._id, data, { new: true });
   res.status(200).json(schedule);
 });
 
@@ -73,9 +113,13 @@ const deleteSchedule = asyncHandler(async (req, res) => {
 //@desc 아이디로 일행 초대 (이미 일행이면 권한만 변경)
 //@route POST /api/schedules/:id/companions
 const addCompanion = asyncHandler(async (req, res) => {
-  const { username, role } = req.body ?? {};
+  const username = req.body?.username;
+  const role = req.body?.role || "read";
   if (typeof username !== "string" || !username) {
     throw httpError(400, "초대할 아이디를 입력해 주세요.");
+  }
+  if (!ROLES.includes(role)) {
+    throw httpError(400, "권한은 read 또는 edit입니다.");
   }
   const user = await User.findOne({ username });
   if (!user) {
@@ -83,30 +127,33 @@ const addCompanion = asyncHandler(async (req, res) => {
   }
 
   const schedule = req.schedule;
-  if (schedule.owner.equals(user._id)) {
+  if (String(schedule.owner) === String(user._id)) {
     throw httpError(400, "일정 주인은 일행으로 초대할 수 없습니다.");
   }
-  const existing = schedule.companions.find((c) => c.user.equals(user._id));
+  const companions = schedule.companions.map((c) => ({ user: c.user, role: c.role }));
+  const existing = companions.find((c) => String(c.user) === String(user._id));
   if (existing) {
-    existing.role = role || existing.role;
+    existing.role = role;
   } else {
-    schedule.companions.push({ user: user._id, role });
+    companions.push({ user: user._id, role });
   }
-  await schedule.save();
-  res.status(existing ? 200 : 201).json(schedule.companions);
+  await Schedule.findByIdAndUpdate(schedule._id, { companions });
+  res.status(existing ? 200 : 201).json({
+    user: { _id: user._id, username: user.username, name: user.name },
+    role,
+  });
 });
 
 //@desc 일행 해제
 //@route DELETE /api/schedules/:id/companions/:userId
 const removeCompanion = asyncHandler(async (req, res) => {
   const schedule = req.schedule;
-  const before = schedule.companions.length;
-  schedule.companions = schedule.companions.filter((c) => !c.user.equals(req.params.userId));
-  if (schedule.companions.length === before) {
+  const companions = schedule.companions.filter((c) => String(c.user) !== req.params.userId);
+  if (companions.length === schedule.companions.length) {
     throw httpError(404, "해당 일행이 없습니다.");
   }
-  await schedule.save();
-  res.status(200).json(schedule.companions);
+  await Schedule.findByIdAndUpdate(schedule._id, { companions });
+  res.status(200).json({ message: "일행을 해제했습니다." });
 });
 
 //@desc 일정 복사: 장소와 동선만 새 일정으로 (가계부·사진·일행 제외)
@@ -147,4 +194,5 @@ module.exports = {
   removeCompanion,
   copySchedule,
   deleteScheduleCascade,
+  findMySchedules,
 };

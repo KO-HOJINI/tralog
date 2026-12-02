@@ -4,14 +4,12 @@ const mongoose = require("mongoose");
 // ponytail: 프로토타입이라 Base64로 DB에 저장. 사진이 늘면 오브젝트 스토리지에 파일을 두고 URL만 저장하도록 전환
 const photoSchema = new mongoose.Schema(
   {
+    // 일정에서 올린 사진이면 그 일정, 나만의 지도에서 일정 없이 올린 개인 사진이면 비어 있음
     schedule: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Schedule",
-      required: true,
     },
     uploader: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
       required: true,
     },
     region: {
@@ -27,8 +25,6 @@ const photoSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
-
-photoSchema.index({ schedule: 1, region: 1 });
 
 const Photo = mongoose.model("Photo", photoSchema);
 module.exports = Photo;

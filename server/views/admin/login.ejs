@@ -1,16 +1,21 @@
 <%- include('../include/_header') %>
 
-  <main>
-    <form action="/admin/login" method="POST" class="login">
-      <h1>관리자 로그인</h1>
+  <main class="login-page">
+    <form action="/admin/login" method="POST" class="login box">
+      <h1 class="logo">Tralog</h1>
+      <p class="caption">관리자 계정으로 로그인해 주세요</p>
       <% if (error) { %>
       <p class="error" role="alert"><%= error %></p>
       <% } %>
-      <label for="username">아이디</label>
-      <input type="text" name="username" id="username" autocomplete="username" required>
-      <label for="password">비밀번호</label>
-      <input type="password" name="password" id="password" autocomplete="current-password" required>
-      <button type="submit">로그인</button>
+      <div class="field">
+        <label for="username">아이디</label>
+        <input class="input" type="text" name="username" id="username" placeholder="아이디를 입력해주세요" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input class="input" type="password" name="password" id="password" placeholder="비밀번호를 입력해주세요" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary">로그인</button>
     </form>
   </main>
 

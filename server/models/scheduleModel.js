@@ -1,29 +1,11 @@
 const mongoose = require("mongoose");
 
-// 일행은 일정과 항상 함께 읽고 수가 적어서 일정 안에 내장
-const companionSchema = new mongoose.Schema(
-  {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    role: {
-      type: String,
-      enum: ["read", "edit"],
-      default: "read",
-    },
-  },
-  { _id: false }
-);
-
 const scheduleSchema = new mongoose.Schema(
   {
+    // 일정을 만든 회원의 _id
     owner: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
       required: true,
-      index: true,
     },
     title: {
       type: String,
@@ -40,27 +22,30 @@ const scheduleSchema = new mongoose.Schema(
     endDate: {
       type: Date,
       required: [true, "종료일을 입력해 주세요."],
-      // 수정은 findById + save로 해야 this가 문서를 가리켜 이 검증이 동작함
-      validate: {
-        validator: function (value) {
-          return !this.startDate || value >= this.startDate;
-        },
-        message: "종료일은 시작일보다 빠를 수 없습니다.",
-      },
     },
+    // "planning" 또는 "completed"
     status: {
       type: String,
-      enum: ["planning", "completed"],
       default: "planning",
     },
-    companions: [companionSchema],
+    // 일행은 일정과 항상 함께 읽고 수가 적어서 일정 안에 배열로 저장. role은 "read" 또는 "edit"
+    companions: [
+      {
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          required: true,
+        },
+        role: {
+          type: String,
+          default: "read",
+        },
+      },
+    ],
   },
   {
     timestamps: true,
   }
 );
-
-scheduleSchema.index({ "companions.user": 1 });
 
 const Schedule = mongoose.model("Schedule", scheduleSchema);
 module.exports = Schedule;

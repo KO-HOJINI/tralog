@@ -19,7 +19,7 @@
     "express-async-handler": "^1.2.0",
     "jsonwebtoken": "^9.0.3",
     "method-override": "^3.0.0",
-    "mongoose": "^9.13.1"
+    "mongoose": "^8.24.12"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= locals.title ? `${title} | Tralog Admin` : "Tralog Admin" %></title>
+  <title><%= locals.title ? `${title} | Tralog 관리자` : "Tralog 관리자" %></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Urbanist:wght@700;800&display=swap">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="wordmark" href="/admin">Tralog <span>Admin</span></a>
-      <% if (locals.admin) { %>
-      <nav class="nav">
-        <a href="/admin/users" <%= title === "회원 관리" ? 'aria-current=page' : '' %>>회원 관리</a>
-        <a href="/admin/schedules" <%= title === "일정 관리" ? 'aria-current=page' : '' %>>일정 관리</a>
+  <% if (locals.admin) { %>
+  <div class="navbar">
+    <header class="navbar-inner box">
+      <a class="logo" href="/admin">Tralog</a>
+      <div class="navbar-user">
+        <p><strong><%= admin.username %></strong> 관리자님</p>
         <a href="/admin/logout">로그아웃</a>
-      </nav>
-      <% } %>
-    </div>
-  </header>
+      </div>
+    </header>
+  </div>
+  <% } %>
