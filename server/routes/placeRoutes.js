@@ -1,3 +1,5 @@
+// placeRoutes.js - 장소 수정·삭제·검색 API 라우터
+
 const express = require("express");
 const router = express.Router();
 const checkLogin = require("../middlewares/checkLogin");

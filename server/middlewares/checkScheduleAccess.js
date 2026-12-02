@@ -1,3 +1,6 @@
+// checkScheduleAccess.js - 일정 권한 확인 미들웨어
+// 라우터에서 checkScheduleAccess(["owner", "edit"]) 처럼 허용할 역할을 넘겨 사용
+
 const asyncHandler = require("express-async-handler");
 const Schedule = require("../models/scheduleModel");
 const httpError = require("../utils/httpError");
@@ -12,11 +15,12 @@ const getRole = (schedule, user) => {
 };
 
 // 권한 판단은 이 미들웨어 한 곳에서 (계획서 권한표)
+// ※ AI 도움 - 허용 역할을 받아 미들웨어를 만들어 돌려주는 함수 형태
 // allowed: 허용할 역할 목록, 예) ["owner", "edit"]
 // Model: 장소·가계부처럼 :id가 일정이 아닌 경우 그 모델. 문서를 찾아 문서의 schedule로 권한을 확인
 const checkScheduleAccess = (allowed, Model) =>
   asyncHandler(async (req, res, next) => {
-    let scheduleId = req.params.id || req.body?.scheduleId;
+    let scheduleId = req.params.id;
 
     if (Model) {
       const doc = await Model.findById(req.params.id);

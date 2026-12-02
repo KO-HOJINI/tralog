@@ -1,3 +1,6 @@
+// photoController.js - 사진 업로드·삭제
+// 일정 사진과 개인 사진(일정 없음)의 권한이 달라서 여기서 직접 확인
+
 const asyncHandler = require("express-async-handler");
 const Photo = require("../models/photoModel");
 const Schedule = require("../models/scheduleModel");

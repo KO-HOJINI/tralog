@@ -1,3 +1,5 @@
+// dbConnect.js - MongoDB 연결 (ch8 강의 코드)
+
 const dns = require("dns");
 const mongoose = require("mongoose");
 require("dotenv").config();

@@ -1,3 +1,6 @@
+// app.js - 서버 시작 파일
+// 미들웨어 등록 → 라우터 연결 → 404 처리 → 에러 핸들러 순서
+
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
@@ -15,13 +18,14 @@ app.set("views", path.join(__dirname, "views"));
 
 dbConnect();
 
-// 사진 Base64가 커서 본문 크기 제한을 10mb로 늘림
+// 사진을 Base64 글자로 보내서 기본 크기 제한(100kb)을 10mb로 늘림
+// ※ AI 도움 - express.json의 limit 옵션
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
 // 관리자 화면 폼(POST)에서 ?_method=DELETE로 DELETE 요청 보내기 (ch11)
 app.use(methodOverride("_method"));
-// React 빌드 결과(client/dist)와 관리자 화면 CSS
+// React 빌드 결과(public/index.html, assets)와 관리자 화면 CSS
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/api/auth", require("./routes/authRoutes"));
@@ -33,11 +37,13 @@ app.use("/api/map", require("./routes/mapRoutes"));
 app.use("/admin", require("./routes/adminRoutes"));
 
 // /api·/admin 아래에서 처리되지 않은 주소는 404
+// ※ AI 도움 - app.use에 경로 배열을 넘기는 방법
 app.use(["/api", "/admin"], (req, res, next) => {
   next(httpError(404, "요청한 주소를 찾을 수 없습니다."));
 });
 
-// 그 외 GET 요청은 React 화면을 보냄 (새로고침해도 React 라우터가 주소를 처리)
+// 그 외 GET 요청은 React 화면(index.html)을 보냄 (새로고침해도 React가 주소를 처리)
+// ※ AI 도움 - res.sendFile로 React 화면을 보내는 방법
 app.use((req, res, next) => {
   if (req.method !== "GET") {
     return next(httpError(404, "요청한 주소를 찾을 수 없습니다."));

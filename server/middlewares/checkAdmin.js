@@ -1,3 +1,5 @@
+// checkAdmin.js - 관리자 화면 접근 확인 미들웨어
+
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const jwtSecret = process.env.JWT_SECRET;

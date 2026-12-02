@@ -1,3 +1,5 @@
+// photoRoutes.js - 사진 업로드·삭제 API 라우터
+
 const express = require("express");
 const router = express.Router();
 const checkLogin = require("../middlewares/checkLogin");

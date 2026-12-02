@@ -1,3 +1,5 @@
+// mapController.js - 나만의 지도 (지역별 방문 여부, 지역 사진, 대표사진)
+
 const asyncHandler = require("express-async-handler");
 const Photo = require("../models/photoModel");
 const MapCover = require("../models/mapCoverModel");

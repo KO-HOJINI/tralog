@@ -1,3 +1,5 @@
+// expenseController.js - 가계부 지출 추가·삭제
+
 const asyncHandler = require("express-async-handler");
 const Expense = require("../models/expenseModel");
 const httpError = require("../utils/httpError");

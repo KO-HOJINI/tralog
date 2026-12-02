@@ -1,3 +1,5 @@
+// scheduleController.js - 일정 목록·상세·생성·수정·삭제, 일행 초대·해제, 일정 복사
+
 const asyncHandler = require("express-async-handler");
 const Schedule = require("../models/scheduleModel");
 const Place = require("../models/placeModel");
@@ -36,6 +38,7 @@ const deleteScheduleCascade = async (scheduleId) => {
 // 로그인한 회원이 주인이거나 일행인 일정 (나만의 지도에서도 사용)
 const findMySchedules = async (userId) => {
   const owned = await Schedule.find({ owner: userId });
+  // ※ AI 도움 - 배열 안 필드로 찾는 점 표기 조건 "companions.user"
   const shared = await Schedule.find({ "companions.user": userId });
   return owned.concat(shared);
 };
@@ -168,6 +171,7 @@ const copySchedule = asyncHandler(async (req, res) => {
     endDate: original.endDate,
   });
 
+  // 여러 장소를 한 번에 저장 (blog/seed.js의 insertMany)
   const places = await Place.find({ schedule: original._id });
   await Place.insertMany(
     places.map((p) => ({

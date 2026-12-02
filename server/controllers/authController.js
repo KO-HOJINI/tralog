@@ -1,3 +1,5 @@
+// authController.js - 회원가입, 로그인, 로그아웃 (ch12·ch13 강의 코드 기반)
+
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");

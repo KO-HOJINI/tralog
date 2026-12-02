@@ -1,3 +1,5 @@
+// placeController.js - 장소 추가·수정·삭제, 네이버 장소 검색
+
 const asyncHandler = require("express-async-handler");
 const Place = require("../models/placeModel");
 const httpError = require("../utils/httpError");
@@ -5,6 +7,7 @@ const pick = require("../utils/pick");
 require("dotenv").config();
 
 const PLACE_FIELDS = ["day", "order", "visitTime", "placeName", "memo", "lat", "lng"];
+// ※ AI 도움 - 00:00~23:59 시간 형식 정규식
 const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 // 장소 값 검사 (ch9처럼 컨트롤러에서 확인). 수정할 때는 보낸 값만 검사
@@ -46,6 +49,7 @@ const deletePlace = asyncHandler(async (req, res) => {
 });
 
 //@desc 네이버 지역 검색 API 중계 (키는 서버 .env에만 보관)
+// ※ AI 도움 - 서버에서 fetch로 외부 API 호출, encodeURIComponent, 네이버 응답 형식 변환
 //@route GET /api/places/search?query=
 const searchPlaces = asyncHandler(async (req, res) => {
   const query = req.query.query;

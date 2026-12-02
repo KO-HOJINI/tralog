@@ -1,10 +1,11 @@
-// 관리자 계정 만들기: npm run create-admin -- <아이디> <비밀번호>
+// createAdmin.js - 관리자 계정 만들기: npm run create-admin -- <아이디> <비밀번호>
 // 이미 있는 아이디면 비밀번호는 그대로 두고 권한만 admin으로 바꿈 (ch12처럼 등록 화면을 따로 열지 않기 위해)
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const dbConnect = require("../config/dbConnect");
 const User = require("../models/userModel");
 
+// ※ AI 도움 - process.argv로 명령줄 인자 받기
 const [username, password] = process.argv.slice(2);
 
 const main = async () => {

@@ -1,3 +1,5 @@
+// errorHandler.js - 에러 처리 미들웨어 (ch7 강의 코드 기반)
+
 const titles = {
   400: "Bad Request",
   401: "Unauthorized",
@@ -9,11 +11,13 @@ const titles = {
 };
 
 // 모든 에러가 모이는 곳: API는 { title, message } JSON, 관리자 화면은 error.ejs
+// ch7 errorhandler의 switch문을 위 titles 객체로 줄임
 const errorHandler = (err, req, res, next) => {
   let status = err.status || err.statusCode || 500;
   let message = err.message;
 
-  // 몽구스 에러를 상태 코드로 바꿈
+  // 몽구스 에러를 상태 코드로 바꿈 (검증 실패 400, 잘못된 id 404, 중복 409)
+  // ※ AI 도움 - 몽구스 에러 이름(ValidationError, CastError)과 중복 키 코드 11000
   if (err.name === "ValidationError") {
     status = 400;
     message = Object.values(err.errors)

@@ -1,3 +1,5 @@
+// adminRoutes.js - 관리자 화면 (EJS) 라우터
+
 const express = require("express");
 const router = express.Router();
 const checkAdmin = require("../middlewares/checkAdmin");

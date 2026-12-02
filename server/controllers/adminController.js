@@ -1,3 +1,6 @@
+// adminController.js - 관리자 화면 (로그인, 대시보드, 회원·일정 관리)
+// 화면은 views/admin의 EJS로 렌더링
+
 const asyncHandler = require("express-async-handler");
 const User = require("../models/userModel");
 const Schedule = require("../models/scheduleModel");
@@ -92,6 +95,7 @@ const deleteUser = asyncHandler(async (req, res) => {
     await deleteScheduleCascade(s._id);
   }
   // 다른 사람 일정의 일행 목록에서 빼기
+  // ※ AI 도움 - 배열 안 필드로 찾는 점 표기 조건 "companions.user"
   const shared = await Schedule.find({ "companions.user": user._id });
   for (const s of shared) {
     const companions = s.companions.filter((c) => String(c.user) !== String(user._id));

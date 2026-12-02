@@ -1,3 +1,5 @@
+// checkLogin.js - API 로그인 확인 미들웨어
+
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const httpError = require("../utils/httpError");
