@@ -1,4 +1,4 @@
-// scheduleController.js - 일정 목록·상세·생성·수정·삭제, 일행 초대·해제, 일정 복사
+// scheduleController.js - 일정 목록, 상세, 생성, 수정, 삭제, 일행 초대, 해제, 일정 복사
 
 const asyncHandler = require("express-async-handler");
 const Schedule = require("../models/scheduleModel");
@@ -27,7 +27,7 @@ const checkSchedule = (data) => {
   }
 };
 
-// 일정과 장소·가계부·사진을 함께 삭제 (관리자 삭제에서도 사용)
+// 일정과 장소, 가계부, 사진을 함께 삭제 (관리자 삭제에서도 사용)
 const deleteScheduleCascade = async (scheduleId) => {
   await deleteAll(Place, { schedule: scheduleId });
   await deleteAll(Expense, { schedule: scheduleId });
@@ -43,7 +43,7 @@ const findMySchedules = async (userId) => {
   return owned.concat(shared);
 };
 
-// 일행 목록에 아이디·이름을 붙임
+// 일행 목록에 아이디, 이름을 붙임
 const getCompanionInfo = async (companions) => {
   const result = [];
   for (const c of companions) {
@@ -55,7 +55,7 @@ const getCompanionInfo = async (companions) => {
   return result;
 };
 
-//@desc 내 일정 + 공유받은 일정, ?q=로 제목·지역 검색
+//@desc 내 일정 + 공유받은 일정, ?q=로 제목, 지역 검색
 //@route GET /api/schedules
 const getSchedules = asyncHandler(async (req, res) => {
   let schedules = await findMySchedules(req.user.id);
@@ -78,7 +78,7 @@ const createSchedule = asyncHandler(async (req, res) => {
   res.status(201).json(schedule);
 });
 
-//@desc 일정 상세: 일행·장소·가계부·사진과 내 역할(myRole)
+//@desc 일정 상세: 일행, 장소, 가계부, 사진과 내 역할(myRole)
 //@route GET /api/schedules/:id
 const getSchedule = asyncHandler(async (req, res) => {
   const schedule = req.schedule;
@@ -106,7 +106,7 @@ const updateSchedule = asyncHandler(async (req, res) => {
   res.status(200).json(schedule);
 });
 
-//@desc Delete schedule (장소·가계부·사진도 함께 삭제)
+//@desc Delete schedule (장소, 가계부, 사진도 함께 삭제)
 //@route DELETE /api/schedules/:id
 const deleteSchedule = asyncHandler(async (req, res) => {
   await deleteScheduleCascade(req.schedule._id);
@@ -116,8 +116,8 @@ const deleteSchedule = asyncHandler(async (req, res) => {
 //@desc 아이디로 일행 초대 (이미 일행이면 권한만 변경)
 //@route POST /api/schedules/:id/companions
 const addCompanion = asyncHandler(async (req, res) => {
-  const username = req.body?.username;
-  const role = req.body?.role || "read";
+  const { username } = req.body || {};
+  const role = (req.body && req.body.role) || "read";
   if (typeof username !== "string" || !username) {
     throw httpError(400, "초대할 아이디를 입력해 주세요.");
   }
@@ -159,7 +159,7 @@ const removeCompanion = asyncHandler(async (req, res) => {
   res.status(200).json({ message: "일행을 해제했습니다." });
 });
 
-//@desc 일정 복사: 장소와 동선만 새 일정으로 (가계부·사진·일행 제외)
+//@desc 일정 복사: 장소와 동선만 새 일정으로 (가계부, 사진, 일행 제외)
 //@route POST /api/schedules/:id/copy
 const copySchedule = asyncHandler(async (req, res) => {
   const original = req.schedule;

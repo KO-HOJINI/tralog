@@ -1,4 +1,4 @@
-// authController.js - 회원가입, 로그인, 로그아웃 (ch12·ch13 강의 코드 기반)
+// authController.js - 회원가입, 로그인, 로그아웃 (ch12, ch13 강의 코드 기반)
 
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcrypt");
@@ -18,8 +18,9 @@ const toUserJson = (user) => ({
   role: user.role,
 });
 
-// 아이디·비밀번호를 확인하고 사용자 문서를 돌려줌 (API 로그인과 관리자 로그인이 함께 사용)
+// 아이디, 비밀번호를 확인하고 사용자 문서를 돌려줌 (API 로그인과 관리자 로그인이 함께 사용)
 const findUserByLogin = async (username, password) => {
+  // 문자열이 아닌 값(객체)으로 DB 검색 조건을 바꾸지 못하게 typeof로 확인 (※ AI 도움)
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     throw httpError(400, "아이디와 비밀번호를 입력해 주세요.");
   }
@@ -35,18 +36,20 @@ const findUserByLogin = async (username, password) => {
 };
 
 // JWT를 만들어 httpOnly 쿠키에 담음 (ch13)
+// sameSite: "lax" - 다른 사이트에서 보낸 POST 요청에는 쿠키가 실리지 않게 함
+// ※ AI 도움 - 쿠키의 sameSite 옵션
 const setTokenCookie = (res, user) => {
   const token = jwt.sign({ id: user._id, username: user.username, role: user.role }, jwtSecret, {
     expiresIn: "1d",
   });
-  res.cookie("token", token, { httpOnly: true });
+  res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
 };
 
 //@desc Register user
 //@route POST /api/auth/register
 const registerUser = asyncHandler(async (req, res) => {
-  // Express 5는 본문이 없으면 req.body가 undefined
-  const { username, password, password2, name, birth, email } = req.body ?? {};
+  // Express 5는 본문이 없으면 req.body가 undefined라서 || {}
+  const { username, password, password2, name, birth, email } = req.body || {};
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     throw httpError(400, "아이디와 비밀번호를 입력해 주세요.");
   }
@@ -65,7 +68,8 @@ const registerUser = asyncHandler(async (req, res) => {
 //@desc Login user
 //@route POST /api/auth/login
 const loginUser = asyncHandler(async (req, res) => {
-  const user = await findUserByLogin(req.body?.username, req.body?.password);
+  const { username, password } = req.body || {};
+  const user = await findUserByLogin(username, password);
   setTokenCookie(res, user);
   res.status(200).json({ message: "로그인되었습니다.", user: toUserJson(user) });
 });

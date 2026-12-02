@@ -1,5 +1,4 @@
 // userModel.js - 회원 스키마
-// 검증은 required만 쓰고, 값 범위·형식은 컨트롤러에서 확인
 
 const mongoose = require("mongoose");
 

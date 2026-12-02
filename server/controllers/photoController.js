@@ -1,4 +1,4 @@
-// photoController.js - 사진 업로드·삭제
+// photoController.js - 사진 업로드, 삭제
 // 일정 사진과 개인 사진(일정 없음)의 권한이 달라서 여기서 직접 확인
 
 const asyncHandler = require("express-async-handler");
@@ -9,21 +9,24 @@ const { getRole } = require("../middlewares/checkScheduleAccess");
 
 const EDIT = ["owner", "edit"];
 
-// 사진을 지울 수 있는지: 일정 사진은 주인·편집 일행, 개인 사진은 올린 사람만
+// 사진을 지울 수 있는지: 일정 사진은 주인, 편집 일행, 개인 사진은 올린 사람만
 const canDeletePhoto = async (photo, user) => {
   if (!photo.schedule) {
     return String(photo.uploader) === String(user.id);
   }
   const schedule = await Schedule.findById(photo.schedule);
-  return Boolean(schedule) && EDIT.includes(getRole(schedule, user));
+  if (!schedule) {
+    return false;
+  }
+  return EDIT.includes(getRole(schedule, user));
 };
 
 //@desc 사진 업로드 (body: scheduleId?, region, imageData)
-//      scheduleId가 있으면 일정 사진(주인·편집 일행), 없으면 나만의 지도 개인 사진
+//      scheduleId가 있으면 일정 사진(주인, 편집 일행), 없으면 나만의 지도 개인 사진
 //@route POST /api/photos
 const createPhoto = asyncHandler(async (req, res) => {
-  const { scheduleId, imageData } = req.body ?? {};
-  let region = req.body?.region;
+  const { scheduleId, imageData } = req.body || {};
+  let region = req.body && req.body.region;
   if (!imageData) {
     throw httpError(400, "사진 데이터가 없습니다.");
   }
@@ -59,7 +62,8 @@ const deletePhoto = asyncHandler(async (req, res) => {
   if (!photo) {
     throw httpError(404, "사진을 찾을 수 없습니다.");
   }
-  if (!(await canDeletePhoto(photo, req.user))) {
+  const canDelete = await canDeletePhoto(photo, req.user);
+  if (!canDelete) {
     throw httpError(403, "이 사진을 삭제할 권한이 없습니다.");
   }
   await Photo.findByIdAndDelete(photo._id);

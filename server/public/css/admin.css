@@ -1,5 +1,5 @@
-/* admin.css - 관리자 화면 스타일: 사용자 화면(React)의 색·글꼴·둥근 박스·알약 버튼을 그대로 따름
-   ※ AI 도움 - React(Tailwind·DaisyUI) 디자인 값을 일반 CSS로 옮김 */
+/* admin.css - 관리자 화면 스타일: 사용자 화면(React)의 색, 글꼴, 둥근 박스, 알약 버튼을 그대로 따름
+   ※ AI 도움 - React(Tailwind, DaisyUI) 디자인 값을 일반 CSS로 옮김 */
 :root {
   --primary: #0d9488;
   --primary-hover: #0f766e;
@@ -92,7 +92,7 @@ a {
     0 3px 8px -1px rgba(15, 23, 42, 0.02);
 }
 
-/* 버튼 (React의 btn-primary · btn-white · btn-danger) */
+/* 버튼 (React의 btn-primary, btn-white, btn-danger) */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -395,7 +395,7 @@ td form {
   margin: 0;
 }
 
-/* 권한 · 상태 표시 (React의 badge) */
+/* 권한, 상태 표시 (React의 badge) */
 .badge {
   display: inline-block;
   padding: 2px 10px;

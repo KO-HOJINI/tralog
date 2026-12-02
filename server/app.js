@@ -1,5 +1,5 @@
 // app.js - 서버 시작 파일
-// 미들웨어 등록 → 라우터 연결 → 404 처리 → 에러 핸들러 순서
+// 미들웨어 등록, 라우터 연결, 404 처리, 에러 핸들러 순서
 
 const express = require("express");
 const path = require("path");
@@ -36,7 +36,7 @@ app.use("/api/photos", require("./routes/photoRoutes"));
 app.use("/api/map", require("./routes/mapRoutes"));
 app.use("/admin", require("./routes/adminRoutes"));
 
-// /api·/admin 아래에서 처리되지 않은 주소는 404
+// /api, /admin 아래에서 처리되지 않은 주소는 404
 // ※ AI 도움 - app.use에 경로 배열을 넘기는 방법
 app.use(["/api", "/admin"], (req, res, next) => {
   next(httpError(404, "요청한 주소를 찾을 수 없습니다."));

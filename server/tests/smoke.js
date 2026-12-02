@@ -98,7 +98,7 @@ const main = async () => {
     assert.equal(search.data.length, 1);
     await expect("잘못된 id", call("alice", "GET", "/api/schedules/abc"), 404);
 
-    console.log("장소·가계부·사진");
+    console.log("장소, 가계부, 사진");
     await expect("방문 시간 형식 오류", call("alice", "POST", `/api/schedules/${sid}/places`, { day: 1, visitTime: "25:00", placeName: "성산" }), 400);
     const p = await expect("장소 추가", call("alice", "POST", `/api/schedules/${sid}/places`, { day: 1, order: 1, visitTime: "09:30", placeName: "성산일출봉", lat: 33.46, lng: 126.94 }), 201);
     await expect("카테고리 오류", call("alice", "POST", `/api/schedules/${sid}/expenses`, { category: "쇼핑", detail: "a", amount: 1 }), 400);
@@ -131,7 +131,7 @@ const main = async () => {
     await expect("관리자 API 조회", call("admin", "GET", `/api/schedules/${sid}`), 200);
     await expect("관리자 API 수정", call("admin", "PUT", `/api/schedules/${sid}`, { title: "x" }), 403);
 
-    console.log("복사·지도");
+    console.log("복사, 지도");
     const copy = await expect("읽기 일행이 복사", call("bob", "POST", `/api/schedules/${sid}/copy`), 201);
     const copyDetail = await expect("복사본 조회", call("bob", "GET", `/api/schedules/${copy.data._id}`), 200);
     assert.equal(copyDetail.data.places.length, 1);

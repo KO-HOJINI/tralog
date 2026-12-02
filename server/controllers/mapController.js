@@ -43,7 +43,7 @@ const getMap = asyncHandler(async (req, res) => {
   });
 });
 
-//@desc 한 지역의 사진: 내 일정(주인·일행)의 사진 + 내 개인 사진, 대표사진
+//@desc 한 지역의 사진: 내 일정(주인, 일행)의 사진 + 내 개인 사진, 대표사진
 //@route GET /api/map/:region
 const getRegion = asyncHandler(async (req, res) => {
   const region = req.params.region;
@@ -63,10 +63,10 @@ const getRegion = asyncHandler(async (req, res) => {
   res.status(200).json({ region, photos, coverImage: cover ? cover.imageData : null });
 });
 
-//@desc 지역 대표사진 등록·교체 (없으면 새로 만듦)
+//@desc 지역 대표사진 등록, 교체 (없으면 새로 만듦)
 //@route PUT /api/map/covers/:region
 const putCover = asyncHandler(async (req, res) => {
-  const imageData = req.body?.imageData;
+  const { imageData } = req.body || {};
   if (!imageData) {
     throw httpError(400, "사진 데이터가 없습니다.");
   }

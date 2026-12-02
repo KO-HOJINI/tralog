@@ -1,4 +1,4 @@
-// placeController.js - 장소 추가·수정·삭제, 네이버 장소 검색
+// placeController.js - 장소 추가, 수정, 삭제, 네이버 장소 검색
 
 const asyncHandler = require("express-async-handler");
 const Place = require("../models/placeModel");
@@ -12,7 +12,7 @@ const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 // 장소 값 검사 (ch9처럼 컨트롤러에서 확인). 수정할 때는 보낸 값만 검사
 const checkPlace = (data) => {
-  if (data.day !== undefined && !(Number(data.day) >= 1)) {
+  if (data.day !== undefined && (isNaN(data.day) || data.day < 1)) {
     throw httpError(400, "day는 1 이상이어야 합니다.");
   }
   if (data.visitTime !== undefined && !TIME_FORMAT.test(data.visitTime)) {

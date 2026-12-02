@@ -1,4 +1,4 @@
-// adminController.js - 관리자 화면 (로그인, 대시보드, 회원·일정 관리)
+// adminController.js - 관리자 화면 (로그인, 대시보드, 회원, 일정 관리)
 // 화면은 views/admin의 EJS로 렌더링
 
 const asyncHandler = require("express-async-handler");
@@ -24,7 +24,8 @@ const getLogin = (req, res) => {
 //@route POST /admin/login
 const loginAdmin = asyncHandler(async (req, res) => {
   try {
-    const user = await findUserByLogin(req.body?.username, req.body?.password);
+    const { username, password } = req.body || {};
+    const user = await findUserByLogin(username, password);
     if (user.role !== "admin") {
       throw httpError(403, "관리자 계정이 아닙니다.");
     }
@@ -107,7 +108,7 @@ const deleteUser = asyncHandler(async (req, res) => {
   res.redirect("/admin/users");
 });
 
-//@desc 전체 일정 목록 (?q=제목·지역 검색)
+//@desc 전체 일정 목록 (?q=제목, 지역 검색)
 //@route GET /admin/schedules
 const getSchedules = asyncHandler(async (req, res) => {
   const q = req.query.q ? String(req.query.q) : "";
@@ -124,7 +125,7 @@ const getSchedules = asyncHandler(async (req, res) => {
   res.render("admin/schedules", { title: "일정 관리", admin: req.user, rows, q });
 });
 
-//@desc 일정 삭제 (장소·가계부·사진도 함께)
+//@desc 일정 삭제 (장소, 가계부, 사진도 함께)
 //@route DELETE /admin/schedules/:id
 const deleteSchedule = asyncHandler(async (req, res) => {
   const schedule = await Schedule.findById(req.params.id);

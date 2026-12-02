@@ -1,4 +1,4 @@
-<%# schedules.ejs - 일정 목록·검색·삭제 %>
+<%# schedules.ejs - 일정 목록, 검색, 삭제 %>
 <%- include('../include/_header') %>
 
   <main class="page">
@@ -42,7 +42,7 @@
             <td><%= ownerName %></td>
             <td class="actions">
               <form action="/admin/schedules/<%= schedule._id %>?_method=DELETE" method="POST"
-                    onsubmit="return confirm('일정과 장소·가계부·사진을 모두 삭제할까요?')">
+                    onsubmit="return confirm('일정과 장소, 가계부, 사진을 모두 삭제할까요?')">
                 <button type="submit" class="btn btn-danger">삭제</button>
               </form>
             </td>
