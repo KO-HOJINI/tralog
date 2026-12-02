@@ -14,6 +14,10 @@ import { type PlaceMarker } from "../NaverMapContainer";
 // 네이버 지도 SDK 타입 선언 (※ AI 도움)
 interface NaverMap {
   setCenter: (latlng: NaverLatLng) => void;
+  fitBounds: (bounds: NaverLatLngBounds, padding?: number) => void;
+}
+interface NaverLatLngBounds {
+  extend: (latlng: NaverLatLng) => NaverLatLngBounds;
 }
 interface NaverLatLng {
   lat(): number;
@@ -37,6 +41,7 @@ declare global {
       maps: {
         Map: new (element: HTMLElement, options: object) => NaverMap;
         LatLng: new (lat: number, lng: number) => NaverLatLng;
+        LatLngBounds: new () => NaverLatLngBounds;
         Marker: new (options: object) => NaverMarker;
         InfoWindow: new (options: object) => NaverInfoWindow;
         Polyline: new (options: object) => NaverPolyline;
@@ -81,6 +86,7 @@ export function useNaverMap({
   const polylinesRef = useRef<NaverPolyline[]>([]);
   const infoWindowRef = useRef<NaverInfoWindow | null>(null);
   const scriptLoadedRef = useRef(false);
+  const fittedRef = useRef(false); // 처음 불러온 장소로 지도 범위를 맞췄는지 (이후 추가/삭제에는 지도를 움직이지 않음)
 
   // 마커/경로 다시 그리기 - 기존 것 모두 지우고 장소 목록 재렌더 (※ AI 도움)
   // useCallback으로 places 바뀔 때만 함수 재생성
@@ -156,6 +162,20 @@ export function useNaverMap({
       markersRef.current.push(marker);
     });
 
+    // 처음 장소가 들어왔을 때 모든 마커가 보이게 지도 범위 조정 (장소 1개면 그 위치로 이동만)
+    if (!fittedRef.current) {
+      fittedRef.current = true;
+      if (sortedPlaces.length === 1) {
+        mapInstanceRef.current.setCenter(
+          new naver.maps.LatLng(sortedPlaces[0].lat!, sortedPlaces[0].lng!),
+        );
+      } else {
+        const bounds = new naver.maps.LatLngBounds();
+        sortedPlaces.forEach((p) => bounds.extend(new naver.maps.LatLng(p.lat!, p.lng!)));
+        mapInstanceRef.current.fitBounds(bounds, 60);
+      }
+    }
+
     // 같은 일차 장소들을 선으로 연결 (이동 경로 표시)
     const uniqueDays = Array.from(
       new Set(sortedPlaces.map((p) => p.day_number)),
@@ -211,7 +231,7 @@ export function useNaverMap({
   // 지역(중심 좌표)이 바뀌면 이미 생성된 지도를 새 중심으로 이동
   // (init은 지도 인스턴스가 있으면 early return 하므로 여기서 별도로 setCenter)
   useEffect(() => {
-    if (mapInstanceRef.current && window.naver?.maps) {
+    if (mapInstanceRef.current && window.naver?.maps && !fittedRef.current) {
       mapInstanceRef.current.setCenter(
         new window.naver.maps.LatLng(centerLat, centerLng),
       );
