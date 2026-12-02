@@ -17,7 +17,7 @@
 - GitHub 저장소 만들고 연결 → push (지금은 로컬 git만)
 - 사용자: NCP 콘솔 → Maps 애플리케이션 → Web 서비스 URL에 `http://localhost:3000`(배포하면 그 주소도) 추가. 지금은 5173(vite)에서만 지도가 뜨고 3000에선 "인증 실패"
 - 실제 DB(tralog)에 관리자 계정 만들기: `cd server; npm run create-admin -- <아이디> <비밀번호>`
-- (선택) 좁은 화면에서 일행 "추가" 버튼·가계부 입력칸이 눌림(지난학기부터 있던 레이아웃). 주소창 해시를 직접 바꾸면 화면이 안 바뀜(기존 동작)
+- (보류) 좁은 화면에서 일행 "추가" 버튼·가계부 입력칸이 눌림(지난학기부터 있던 레이아웃). 주소창 해시를 직접 바꾸면 화면이 안 바뀜(기존 동작)
 - 15주: Postman 통합 테스트, 결과보고서, 발표 자료
 
 ## 결정과 이유
@@ -28,6 +28,7 @@
 - 권한 판단은 `checkScheduleAccess(허용 역할 배열, 모델?)` 한 곳. 장소·가계부·사진은 문서의 schedule로 권한 확인. 관리자는 API에서 일정 조회·삭제만 가능(계획서 권한표)
 - 서버는 강의 코드 방식만 사용(사용자 결정): 쿼리는 find·findOne·findById·create·findByIdAndUpdate({new:true})·findByIdAndDelete·sort·insertMany, 스키마는 type·required·unique·default·timestamps만. 검색·포함 여부·여러 개 삭제는 JS(filter·includes, `utils/deleteAll.js`)로, enum·범위·형식 검증은 컨트롤러 if문(400)으로. 몽구스는 강의와 같은 8.x(9.x는 {new:true} 경고)
 - 사진의 schedule은 선택 항목(사용자 결정): 나만의 지도 갤러리에서 일정 없이 올린 사진은 개인 사진(올린 사람만 보고 지움). 지역 사진은 `GET /api/map/:region`
+- 화면은 PC 우선, 모바일 대응은 보류(사용자 결정 2026-12-02)
 - React 빌드 결과(`server/public/index.html`, `assets/`)는 커밋(사용자 결정): 서버만 받아도 화면이 뜨게
 - `GET /api/auth/me` 추가(계획서 외): httpOnly 쿠키라 React가 새로고침 후 로그인 상태를 알 방법이 필요
 - 일정 상세에 photos와 myRole 포함: 사진 목록 API가 계획서에 없고, 읽기 일행 편집 버튼 숨김에 필요
