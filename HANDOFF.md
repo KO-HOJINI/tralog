@@ -11,6 +11,8 @@
 
 - 평가기준·지난학기 감점 보완 [C]: TimelineSection·AccountBookSection의 서버 호출을 useTimeline·useAccountBook 훅으로 분리(감점: 컴포넌트에 fetch 핸들러 과밀), 관리자 회원 권한 변경 폼(PUT, EJS 수정 폼, 스모크 4개 추가), 보고서용 `docs/데이터흐름.md`(감점: 데이터 흐름 서술 부족)·`docs/AI활용내역.md`(평가기준 5번), 지도 범위 여백 수정. 브라우저로 확인
 
+- 코드 전체 검토 + 공부용 `docs/코드설명.md` 작성 [C]: 코드는 안 바꿈. 검토에서 나온 고칠 후보는 "### 보류" 참고
+
 ## 진행 중
 - 없음
 
@@ -46,6 +48,9 @@
 - 팀: 고민준(202220961), 김재현(202220987)
 - `npm test`는 `tralog_test` DB를 매번 비움. 실제 DB 주소로 바꾸지 말 것
 - `docs/지난학기/`(지난학기 보고서·피드백)는 사용자 결정으로 저장소에서 제외(`.gitignore`). 로컬에서 참고만 함
+
+### 보류
+- 검토에서 나온 수정 후보(사용자 결정 대기, 2026-12-06): ① 일정 복사·검색 API가 React 화면에 연결 안 됨(시연 불가, Postman만) ② PlaceSearchBox·MyMapHistory 머리 주석이 현재 동작과 다름 ③ useSchedule·useCompanion의 isMounted를 값으로 넘겨서 실제로는 동작 안 함(지난학기 코드) ④ ScheduleList가 서버 호출 3개 + D-Day 계산을 컴포넌트 안에서 함(감점 유형) ⑤ errorHandler titles에 502 없음 ⑥ api/map.ts가 컴포넌트 파일에서 타입 import ⑦ 강의 실습 코드에 없는 JS 기본 문법(filter·map·includes 등)을 AI 활용 내역에 적을지
 
 ### 커밋 상태
 - 로컬 git만 사용(main). GitHub 원격 없음
