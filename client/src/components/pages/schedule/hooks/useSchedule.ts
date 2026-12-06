@@ -1,5 +1,5 @@
 // useSchedule.ts - 일정 편집 페이지 데이터 커스텀 훅
-// 일정 정보 로드, 제목/날짜 수정, 지역 변경, 일정 삭제 담당
+// 일정 정보 로드, 제목/날짜 수정, 지역 변경, 일정 복사, 일정 삭제 담당
 // 컴포넌트가 복잡해지지 않도록 데이터 로직을 훅으로 분리
 //
 // ※ AI 도움 - useCallback으로 fetchScheduleData 메모이제이션해 useEffect 의존성 문제 해결
@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { formatLocalDateString } from "../../../../utils/date";
 import { type PlaceMarker } from "../NaverMapContainer";
-import { deleteSchedule, getSchedule, updateSchedule } from "../../../../api/schedules";
+import { copySchedule, deleteSchedule, getSchedule, updateSchedule } from "../../../../api/schedules";
 import { errorMessage } from "../../../../api/client";
 import type { UserSession } from "../../../../api/types";
 
@@ -22,7 +22,7 @@ interface ScheduleMeta {
 export function useSchedule(
   scheduleId: string,
   currentUser: UserSession | null,
-  onNavigate: (page: string) => void,
+  onNavigate: (page: string, scheduleId?: string) => void,
 ) {
   const [isEditing, setIsEditing] = useState<boolean>(false); // 편집 모드 on/off
   // 편집 권한: 소유자이거나 edit 권한 일행만 true. read 일행은 편집 불가.
@@ -43,8 +43,9 @@ export function useSchedule(
 
   // 일정 데이터 로드 - scheduleId 바뀔 때만 함수 재생성 (※ AI 도움)
   // 이렇게 안 하면 useEffect가 매 렌더마다 실행됨
+  // isMounted는 화면을 떠났는지 응답이 온 뒤에 확인하도록 함수로 받음
   const fetchScheduleData = useCallback(
-    async (isMounted: boolean) => {
+    async (isMounted: () => boolean) => {
       try {
         const data = await getSchedule(scheduleId);
         const meta = data.schedule;
@@ -52,7 +53,7 @@ export function useSchedule(
         const start = formatLocalDateString(meta.startDate);
         const end = formatLocalDateString(meta.endDate);
 
-        if (isMounted) {
+        if (isMounted()) {
           setScheduleMeta({
             title: meta.title,
             period: start && end ? `${start} ~ ${end}` : "",
@@ -91,7 +92,7 @@ export function useSchedule(
 
     let isMounted = true;
     const delayFetch = setTimeout(() => {
-      void fetchScheduleData(isMounted);
+      void fetchScheduleData(() => isMounted);
     }, 0);
 
     return () => {
@@ -148,6 +149,22 @@ export function useSchedule(
     }
   };
 
+  // 일정 복사 - 장소까지 복사한 새 일정을 만들고 그 일정 화면으로 이동 (읽기 일행도 가능)
+  const handleCopySchedule = async () => {
+    if (
+      !window.confirm(
+        "이 일정을 내 일정으로 복사할까요?\n\n장소는 함께 복사되고 지출과 사진은 복사되지 않습니다.",
+      )
+    )
+      return;
+    try {
+      const copy = await copySchedule(scheduleId);
+      onNavigate("schedule", copy._id);
+    } catch (err) {
+      alert(`복사에 실패했습니다: ${errorMessage(err)}`);
+    }
+  };
+
   // 일정 삭제 - 확인 후 서버에서 삭제하고 대시보드로 이동
   const handleDeleteSchedule = async () => {
     if (
@@ -196,6 +213,7 @@ export function useSchedule(
     setEditEndDate,
     handleToggleEdit,
     handleChangeRegion,
+    handleCopySchedule,
     handleDeleteSchedule,
     handlePlaceAdded,
     handlePlaceDeleted,

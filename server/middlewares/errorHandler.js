@@ -8,6 +8,7 @@ const titles = {
   409: "Conflict",
   413: "Payload Too Large",
   500: "Internal Server Error",
+  502: "Bad Gateway",
 };
 
 // 모든 에러가 모이는 곳: API는 { title, message } JSON, 관리자 화면은 error.ejs

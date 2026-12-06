@@ -10,7 +10,7 @@
 
 import { geoMercator, geoPath } from "d3-geo";
 import type { FeatureCollection, Feature, Geometry } from "geojson";
-import type { MapRecord } from "./MyMapPage";
+import type { MapRecord } from "../../../api/types";
 import { getRegionByCode } from "../../../config/regions";
 
 import koreaGeoJson from "../../content/korea-provinces.json";

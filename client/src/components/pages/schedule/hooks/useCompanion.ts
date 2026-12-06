@@ -26,11 +26,11 @@ export function useCompanion(scheduleId: string, currentUsername: string) {
 
   // 일행 목록 로드 - scheduleId 바뀔 때만 함수 재생성 (※ AI 도움)
   const fetchCompanions = useCallback(
-    async (isMounted: boolean) => {
+    async (isMounted: () => boolean) => {
       try {
         const data = await getSchedule(scheduleId);
 
-        if (isMounted) {
+        if (isMounted()) {
           setCompanions(
             data.companions.map((c) => ({
               id: c.user._id,
@@ -43,7 +43,7 @@ export function useCompanion(scheduleId: string, currentUsername: string) {
       } catch (err) {
         console.error("일행 로딩 오류:", err);
       } finally {
-        if (isMounted) {
+        if (isMounted()) {
           setIsLoading(false);
         }
       }
@@ -54,7 +54,7 @@ export function useCompanion(scheduleId: string, currentUsername: string) {
   useEffect(() => {
     let isMounted = true;
     const loadData = () => {
-      void fetchCompanions(isMounted);
+      void fetchCompanions(() => isMounted);
     };
     loadData();
     return () => {

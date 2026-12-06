@@ -2,8 +2,7 @@
 // 타임라인 편집 모드 하단에 표시
 // 네이버 장소 검색 API로 실시간 검색 결과를 드롭다운으로 표시
 //
-// ※ AI 도움 - 검색 결과 장소명에 섞인 <b> 같은 HTML 태그를
-//   정규식으로 제거: replace(/<[^>]*>?/gm, "")
+// 검색 결과의 <b> 태그 제거와 좌표 변환은 서버(placeController)에서 처리
 
 import { useState, useRef, useEffect } from "react";
 import { createPlace, searchPlaces } from "../../../../api/places";

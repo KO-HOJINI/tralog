@@ -14,7 +14,7 @@ import { getRegionCenter } from "../../../config/regions";
 import { getSession, logout } from "../../../api/auth";
 
 interface HandleSchedulePageProps {
-  onNavigate: (page: string) => void;
+  onNavigate: (page: string, scheduleId?: string) => void;
   scheduleId?: string;
 }
 
@@ -49,6 +49,7 @@ export default function HandleSchedulePage({
     setEditEndDate,
     handleToggleEdit,
     handleChangeRegion,
+    handleCopySchedule,
     handleDeleteSchedule,
     handlePlaceAdded,
     handlePlaceDeleted,
@@ -122,6 +123,7 @@ export default function HandleSchedulePage({
               scheduleId={scheduleId}
               scheduleRegion={scheduleMeta.region}
               onChangeRegion={handleChangeRegion}
+              onCopySchedule={handleCopySchedule}
               onDeleteSchedule={handleDeleteSchedule}
             />
           </div>

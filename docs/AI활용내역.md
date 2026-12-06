@@ -27,6 +27,8 @@ grep -rn "AI 도움" server client/src --include=*.js --include=*.ts --include=*
 | tests/smoke.js | 테스트 파일 전체 |
 | public/css/admin.css | React(Tailwind, DaisyUI) 디자인 값을 일반 CSS로 옮김 |
 
+강의 실습 코드에는 안 나오지만 자바스크립트 기본 문법이라 표시하지 않은 것: 배열 `filter`, `map`, `includes`, `sort`, `find`, 삼항 연산자, 전개 구문(`...`), 템플릿 문자열. 질문받으면 설명할 수 있게 `docs/코드설명.md`에 정리했다.
+
 강의 코드를 그대로 따른 부분(표시 안 함): Express 라우터와 컨트롤러 구조(ch6, ch9), express-async-handler와 에러 미들웨어(ch7), Mongoose 스키마와 CRUD(ch8, ch9), EJS와 include(ch10), 폼과 method-override(ch11), bcrypt(ch12), JWT 쿠키와 로그인 확인 미들웨어(ch13), insertMany(blog/seed.js).
 
 ## 지난학기 React (client/src, 지난학기 표시 그대로)
@@ -41,7 +43,6 @@ grep -rn "AI 도움" server client/src --include=*.js --include=*.ts --include=*
 | schedule/hooks/useNaverMap.ts | 파일 전체 (네이버 지도 SDK 로드, 마커, 경로) |
 | schedule/hooks/useSchedule.ts, useCompanion.ts | useCallback으로 의존성 문제 해결, isMounted 패턴 |
 | schedule/timeline/TimelineSection.tsx | 네이버 지도 길찾기 링크 형식 |
-| schedule/timeline/PlaceSearchBox.tsx | 검색 결과의 HTML 태그 제거 |
 | schedule/header/PhotoUploadModal.tsx, api/photos.ts | FileReader로 이미지를 Base64로 변환 |
 | styles/index.css | DaisyUI 테마 설정 |
 
@@ -52,3 +53,5 @@ grep -rn "AI 도움" server client/src --include=*.js --include=*.ts --include=*
 | client/src/api/ | 지난학기 서버 호출을 이번 학기 서버에 맞춰 한 폴더로 모음 (Claude Code와 함께 작성) |
 | schedule/hooks/useTimeline.ts, useAccountBook.ts | 지난학기 감점(컴포넌트에 fetch 핸들러 과밀) 보완을 위해 서버 호출을 훅으로 분리. isMounted 패턴 |
 | schedule/hooks/useNaverMap.ts | 처음 열 때 모든 장소가 보이게 지도 범위 조정 |
+| dashboard/hooks/useScheduleList.ts | 대시보드 일정 목록의 서버 호출과 D-Day 계산을 훅으로 분리, 일정 검색 연결 |
+| schedule/hooks/useSchedule.ts, useCompanion.ts | isMounted 값을 함수로 넘겨 화면을 떠난 뒤 setState가 실제로 막히게 수정, 일정 복사 연결 |

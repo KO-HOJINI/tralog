@@ -3,7 +3,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { ChangeEvent } from "react";
-import type { MapRecord } from "../MyMapPage";
+import type { MapRecord } from "../../../../api/types";
 import type { RegionPhotos } from "../../../../api/types";
 import { getRegion, putCover } from "../../../../api/map";
 import { deletePhoto, readAsDataURL, uploadPhoto } from "../../../../api/photos";

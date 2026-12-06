@@ -93,3 +93,13 @@ export interface PlaceSearchResult {
   lat: number;
   lng: number;
 }
+
+// 지도 컴포넌트(InteractiveMap)가 쓰는 지역별 기록
+export interface MapRecord {
+  region: string;
+  images: string[];
+  coverImage?: string;
+  // 해당 지역에 완료된 일정이 있는지 여부 - 인터랙티브맵 색칠 조건으로 사용
+  // (진행 중 일정만 있는 지역은 대표사진이 있어도 지도에 표시하지 않음)
+  hasCompletedSchedule?: boolean;
+}

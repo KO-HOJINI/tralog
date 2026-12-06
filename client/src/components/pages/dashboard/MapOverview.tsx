@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from "react";
 import InteractiveMap from "../mymap/InteractiveMap";
-import type { MapRecord } from "../mymap/MyMapPage";
+import type { MapRecord } from "../../../api/types";
 import { getMapRecords } from "../../../api/map";
 
 interface MapOverviewProps {

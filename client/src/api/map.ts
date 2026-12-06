@@ -1,8 +1,7 @@
 // map.ts - 나만의 지도 API
 
 import { request } from "./client";
-import type { MapSummary, RegionPhotos } from "./types";
-import type { MapRecord } from "../components/pages/mymap/MyMapPage";
+import type { MapRecord, MapSummary, RegionPhotos } from "./types";
 
 export function getMap() {
   return request<MapSummary>("GET", "/api/map");

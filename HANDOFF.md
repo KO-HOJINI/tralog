@@ -4,14 +4,14 @@
 지난학기(크로스플랫폼프로그래밍2) Tralog React 프론트에 이번 학기 고급웹프로그래밍 백엔드(Express + MongoDB)를 새로 만들어 기말 프로젝트로 제출. 발표 2026-12-15(16주차).
 
 ## 완료
-- 프로젝트 계획서 확정: `docs/프로젝트 계획서_고민준_김재현.pptx`, 제출용 `docs/프로젝트 계획서_고민준_김재현.pdf` (15장, 양식 서식 유지) [C]
-- 강의자료 ch0~ch14 전부 확인, 계획서 결정과 대조 완료 (method-override·bcrypt·JWT 쿠키 모두 강의 방식과 일치) [C]
 - `server/` 전체 구현: 모델 6개, 미들웨어 4개(checkLogin·checkScheduleAccess·checkAdmin·errorHandler), 계획서 API 전부(김재현 담당분 포함), 관리자 EJS 4화면 + error.ejs, 관리자 생성 스크립트, 스모크 테스트 56개 통과. API 목록·공통 규칙은 `server/README.md` [C]
 - React 연결 [C]: 서버를 강의 코드 방식으로 다시 씀, 사진 일정 선택 항목(개인 사진), 지난학기 React를 `client/`로 옮기고 서버 호출을 `client/src/api/`로 모음, 빌드는 `server/public`, 관리자 EJS를 React 디자인으로. 지난학기 네이버 키를 `.env`에 넣고 브라우저로 회원가입~나만의 지도·관리자 화면까지 확인, 스모크 70개 통과
 
 - 평가기준·지난학기 감점 보완 [C]: TimelineSection·AccountBookSection의 서버 호출을 useTimeline·useAccountBook 훅으로 분리(감점: 컴포넌트에 fetch 핸들러 과밀), 관리자 회원 권한 변경 폼(PUT, EJS 수정 폼, 스모크 4개 추가), 보고서용 `docs/데이터흐름.md`(감점: 데이터 흐름 서술 부족)·`docs/AI활용내역.md`(평가기준 5번), 지도 범위 여백 수정. 브라우저로 확인
 
 - 코드 전체 검토 + 공부용 `docs/코드설명.md` 작성 [C]: 코드는 안 바꿈. 검토에서 나온 고칠 후보는 "### 보류" 참고
+
+- 검토 수정 후보 7가지 반영 [C]: 대시보드 일정 검색창과 일정 화면 "복사" 버튼(서버 API를 화면에 연결), ScheduleList의 서버 호출과 D-Day 계산을 `useScheduleList` 훅으로 분리, useSchedule·useCompanion의 isMounted가 실제로 동작하게 수정, MapRecord 타입을 `api/types.ts`로 이동, errorHandler에 502 제목, 머리 주석 2곳 정정, AI 활용 내역에 JS 기본 문법 설명 추가
 
 ## 진행 중
 - 없음
@@ -50,11 +50,11 @@
 - `docs/지난학기/`(지난학기 보고서·피드백)는 사용자 결정으로 저장소에서 제외(`.gitignore`). 로컬에서 참고만 함
 
 ### 보류
-- 검토에서 나온 수정 후보(사용자 결정 대기, 2026-12-06): ① 일정 복사·검색 API가 React 화면에 연결 안 됨(시연 불가, Postman만) ② PlaceSearchBox·MyMapHistory 머리 주석이 현재 동작과 다름 ③ useSchedule·useCompanion의 isMounted를 값으로 넘겨서 실제로는 동작 안 함(지난학기 코드) ④ ScheduleList가 서버 호출 3개 + D-Day 계산을 컴포넌트 안에서 함(감점 유형) ⑤ errorHandler titles에 502 없음 ⑥ api/map.ts가 컴포넌트 파일에서 타입 import ⑦ 강의 실습 코드에 없는 JS 기본 문법(filter·map·includes 등)을 AI 활용 내역에 적을지
+- 없음
 
 ### 커밋 상태
 - 로컬 git만 사용(main). GitHub 원격 없음
 
 ## 다음 명령
-- `cd server; npm install; npm test` (스모크 70개)
+- `cd server; npm install; npm test` (스모크)
 - 화면 확인: `cd server; npm run dev` + `cd client; npm run dev` → http://localhost:5173
