@@ -4,6 +4,8 @@
 const asyncHandler = require("express-async-handler");
 const Photo = require("../models/photoModel");
 const Schedule = require("../models/scheduleModel");
+const MapCover = require("../models/mapCoverModel");
+const deleteAll = require("../utils/deleteAll");
 const httpError = require("../utils/httpError");
 const { getRole } = require("../middlewares/checkScheduleAccess");
 
@@ -21,6 +23,16 @@ const canDeletePhoto = async (photo, user) => {
     return false;
   }
   return EDIT.includes(getRole(schedule, user));
+};
+
+// 사진을 지우고, 그 사진을 대표사진으로 쓰던 지도에서도 뺌 (지난학기처럼 지운 사진이 지도에 남지 않게)
+// 같은 지역에 똑같은 사진이 남아 있으면 대표사진은 그대로 둠 (일정 삭제에서도 사용)
+const deletePhotoAndCover = async (photo) => {
+  await Photo.findByIdAndDelete(photo._id);
+  const same = await Photo.findOne({ region: photo.region, imageData: photo.imageData });
+  if (!same) {
+    await deleteAll(MapCover, { region: photo.region, imageData: photo.imageData });
+  }
 };
 
 //@desc 사진 업로드 (body: scheduleId?, region, imageData)
@@ -68,8 +80,8 @@ const deletePhoto = asyncHandler(async (req, res) => {
   if (!canDelete) {
     throw httpError(403, "이 사진을 삭제할 권한이 없습니다.");
   }
-  await Photo.findByIdAndDelete(photo._id);
+  await deletePhotoAndCover(photo);
   res.status(200).json({ message: "사진을 삭제했습니다." });
 });
 
-module.exports = { createPhoto, deletePhoto };
+module.exports = { createPhoto, deletePhoto, deletePhotoAndCover };

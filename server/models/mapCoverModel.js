@@ -3,7 +3,7 @@
 const mongoose = require("mongoose");
 
 // 나만의 지도 지역별 대표사진 (한 사람당 지역마다 1장).
-// 원본 사진이 지워져도 남도록 복사본을 저장
+// 사진 데이터를 그대로 저장하고, 원본 사진이 지워지면 함께 지움 (photoController의 deletePhotoAndCover)
 const mapCoverSchema = new mongoose.Schema(
   {
     user: {

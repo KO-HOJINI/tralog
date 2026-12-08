@@ -9,6 +9,7 @@ const User = require("../models/userModel");
 const httpError = require("../utils/httpError");
 const pick = require("../utils/pick");
 const deleteAll = require("../utils/deleteAll");
+const { deletePhotoAndCover } = require("./photoController");
 
 const SCHEDULE_FIELDS = ["title", "region", "startDate", "endDate", "status"];
 const STATUS = ["planning", "completed"];
@@ -33,7 +34,10 @@ const checkSchedule = (data) => {
 const deleteScheduleCascade = async (scheduleId) => {
   await deleteAll(Place, { schedule: scheduleId });
   await deleteAll(Expense, { schedule: scheduleId });
-  await deleteAll(Photo, { schedule: scheduleId });
+  const photos = await Photo.find({ schedule: scheduleId });
+  for (const photo of photos) {
+    await deletePhotoAndCover(photo);
+  }
   await Schedule.findByIdAndDelete(scheduleId);
 };
 

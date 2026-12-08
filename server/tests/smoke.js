@@ -159,7 +159,11 @@ const main = async () => {
     await expect("남의 개인 사진 삭제", call("bob", "DELETE", `/api/photos/${mine.data._id}`), 403);
     const map2 = await expect("개인 사진 지역도 방문 표시", call("alice", "GET", "/api/map"), 200);
     assert.ok(map2.data.regions.some((r) => r.region === "부산" && r.visited));
+    await expect("개인 사진을 대표사진으로", call("alice", "PUT", `/api/map/covers/${encodeURIComponent("부산")}`, { imageData: "data:image/png;base64,DDDD" }), 201);
     await expect("개인 사진 삭제", call("alice", "DELETE", `/api/photos/${mine.data._id}`), 200);
+    const map3 = await expect("지운 사진은 대표사진에서도 빠짐", call("alice", "GET", "/api/map"), 200);
+    assert.ok(!map3.data.covers.some((c) => c.region === "부산"), "지운 사진이 지도에 남으면 안 됨");
+    assert.ok(map3.data.covers.some((c) => c.region === "제주"), "다른 지역 대표사진은 그대로");
 
     console.log("삭제");
     await expect("일행 해제", call("alice", "DELETE", `/api/schedules/${sid}/companions/${detail.data.companions[0].user._id}`), 200);
