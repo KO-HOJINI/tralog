@@ -27,7 +27,7 @@
 ## 결정과 이유
 - 하이브리드: 사용자 화면은 기존 React 재사용, 관리자 화면만 EJS. 평가기준의 EJS 렌더링 점수 + 지난 작업 활용
 - DB는 MongoDB Atlas + Mongoose: 강의자료(ch8~9)에 있는 DB가 이것뿐이고, 지난학기 MySQL 서버와 달라야 재평가 위험이 줄어듦. 접속 주소는 ch13 실습 클러스터, DB 이름 `tralog`(테스트는 `tralog_test`)
-- Express 5(계획서대로). 강의 실습 코드(ch13)는 Express 4지만 ch6은 최신 설치. React 새로고침 처리는 경로 문법 차이를 피하려고 마지막 `app.use`에서 index.html 전송
+- Express 5(계획서대로). 강의 실습 코드(ch13)는 Express 4지만 ch6은 최신 설치. React는 주소 `#` 뒤로만 페이지를 바꿔서 서버는 `/`만 받음 → `express.static`으로 충분해 sendFile 처리는 지움(사용자 결정 2026-12-08)
 - 에러 응답은 ch7 강의 형식 `{ title, message }` (사용자 결정, 계획서의 `{ message }`를 포함)
 - 권한 판단은 `checkScheduleAccess(허용 역할 배열, 모델?)` 한 곳. 장소·가계부·사진은 문서의 schedule로 권한 확인. 관리자는 API에서 일정 조회·삭제만 가능(계획서 권한표)
 - 서버는 강의 코드 방식만 사용(사용자 결정): 쿼리는 find·findOne·findById·create·findByIdAndUpdate({new:true})·findByIdAndDelete·sort·insertMany, 스키마는 type·required·unique·default·timestamps만. 검색·포함 여부·여러 개 삭제는 JS(filter·includes, `utils/deleteAll.js`)로, enum·범위·형식 검증은 컨트롤러 if문(400)으로. 몽구스는 강의와 같은 8.x(9.x는 {new:true} 경고)

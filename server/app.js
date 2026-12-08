@@ -37,21 +37,9 @@ app.use("/api/photos", require("./routes/photoRoutes"));
 app.use("/api/map", require("./routes/mapRoutes"));
 app.use("/admin", require("./routes/adminRoutes"));
 
-// /api, /admin 아래에서 처리되지 않은 주소는 404
-// ※ AI 도움 - app.use에 경로 배열을 넘기는 방법
-//   이유: 없는 API 주소에 React 화면 대신 JSON 404를 주고 싶었는데, 두 경로를 한 번에 묶는 방법을 몰라 도움받음
-app.use(["/api", "/admin"], (req, res, next) => {
-  next(httpError(404, "요청한 주소를 찾을 수 없습니다."));
-});
-
-// 그 외 GET 요청은 React 화면(index.html)을 보냄 (새로고침해도 React가 주소를 처리)
-// ※ AI 도움 - res.sendFile로 React 화면을 보내는 방법
-//   이유: React 빌드 결과를 Express 서버 하나로 보여 주고 싶었는데, 강의는 EJS 렌더링만 다뤄서 HTML 파일을 보내는 방법을 도움받음
+// 위에서 처리되지 않은 주소는 404 (React 화면은 주소가 항상 "/"라 위의 static이 보냄)
 app.use((req, res, next) => {
-  if (req.method !== "GET") {
-    return next(httpError(404, "요청한 주소를 찾을 수 없습니다."));
-  }
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  next(httpError(404, "요청한 주소를 찾을 수 없습니다."));
 });
 
 app.use(errorHandler);

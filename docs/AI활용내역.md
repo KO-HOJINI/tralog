@@ -22,8 +22,6 @@ grep -rn "AI 도움" server client/src --include=*.js --include=*.ts --include=*
 | 위치 | 내용 | 이유 (하려던 것과 막힌 점) |
 |---|---|---|
 | app.js | `express.json`의 `limit` 옵션 | 사진을 Base64 글자로 보내려 했는데 기본 크기 제한(100kb)을 늘리는 방법을 몰랐음 |
-| app.js | `app.use`에 경로 배열 | 없는 API 주소에 JSON 404를 주고 싶었는데 두 경로를 한 번에 묶는 방법을 몰랐음 |
-| app.js | `res.sendFile`로 React 화면 제공 | React 빌드 결과를 Express 서버 하나로 보여 주고 싶었는데 강의는 EJS 렌더링만 다룸 |
 | middlewares/checkScheduleAccess.js | 허용 역할을 받아 미들웨어를 돌려주는 함수 형태 | 라우터마다 권한 검사를 복사하지 않고 한 곳에서 하고 싶었는데 고정된 미들웨어만 배움 |
 | middlewares/errorHandler.js | 몽구스 에러 이름과 중복 키 코드 11000 구분 | 잘못된 id를 보내면 500이 나서 404로 바꾸고 싶었는데 몽구스 에러를 구분하는 방법을 몰랐음 |
 | controllers/authController.js | 로그인 입력의 `typeof` 검사 | 객체를 보내 비밀번호 없이 로그인되는 문제를 검토 중 알게 되어 막는 방법을 물어봄 |
