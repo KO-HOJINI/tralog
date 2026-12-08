@@ -10,6 +10,8 @@ const { getRole } = require("../middlewares/checkScheduleAccess");
 const EDIT = ["owner", "edit"];
 
 // 사진을 지울 수 있는지: 일정 사진은 주인, 편집 일행, 개인 사진은 올린 사람만
+// ※ AI 도움 - 일정 사진과 개인 사진의 삭제 권한을 나눠 판단
+//   이유: 일정 없이 올린 개인 사진은 checkScheduleAccess로 확인할 수 없어, 따로 판단하는 방법을 도움받음
 const canDeletePhoto = async (photo, user) => {
   if (!photo.schedule) {
     return String(photo.uploader) === String(user.id);

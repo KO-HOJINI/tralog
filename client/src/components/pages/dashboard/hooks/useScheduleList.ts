@@ -1,6 +1,9 @@
 // useScheduleList.ts - 대시보드 일정 목록 커스텀 훅
 // 일정 목록 로드(검색어 포함), D-Day 계산, 종료된 일정 숨김, 새 일정 생성 담당
 // ScheduleList 컴포넌트는 화면 표시만 담당
+//
+// ※ AI 도움 - 컴포넌트에서 훅으로 서버 호출 분리, 검색어가 바뀌면 useEffect로 다시 불러오기
+//   이유: 지난학기 감점(컴포넌트에 fetch 핸들러 과밀)을 고치고, 서버에만 있던 일정 검색을 화면에 연결하고 싶었는데 방법을 몰라 도움받음
 
 import { useState, useEffect } from "react";
 import { createSchedule, getSchedules } from "../../../../api/schedules";

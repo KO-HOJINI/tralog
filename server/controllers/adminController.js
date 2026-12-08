@@ -22,6 +22,8 @@ const getLogin = (req, res) => {
 
 //@desc 관리자 로그인 (admin 계정만)
 //@route POST /admin/login
+// ※ AI 도움 - try/catch로 에러를 잡아 로그인 화면에 메시지를 다시 보여 주는 부분
+//   이유: 비밀번호가 틀리면 에러 화면 대신 로그인 화면에 안내를 띄우고 싶었는데, 에러 미들웨어로 넘기지 않고 직접 처리하는 방법을 몰라 도움받음
 const loginAdmin = asyncHandler(async (req, res) => {
   try {
     const { username, password } = req.body || {};
@@ -46,6 +48,8 @@ const logout = (req, res) => {
 
 //@desc 대시보드: 회원 수, 일정 수, 지역별 일정 수
 //@route GET /admin
+// ※ AI 도움 - 지역별 일정 수를 배열에 모으는 집계 로직
+//   이유: 지역마다 일정이 몇 개인지 세고 싶었는데, 강의 범위(find)만으로 개수를 모으는 방법이 떠오르지 않아 도움받음
 const getDashboard = asyncHandler(async (req, res) => {
   const users = await User.find();
   const schedules = await Schedule.find();
@@ -116,6 +120,7 @@ const deleteUser = asyncHandler(async (req, res) => {
   }
   // 다른 사람 일정의 일행 목록에서 빼기
   // ※ AI 도움 - 배열 안 필드로 찾는 점 표기 조건 "companions.user"
+  //   이유: 회원을 지울 때 다른 일정의 일행 목록에서도 빼고 싶었는데, 배열 안을 찾는 방법을 몰라 도움받음
   const shared = await Schedule.find({ "companions.user": user._id });
   for (const s of shared) {
     const companions = s.companions.filter((c) => String(c.user) !== String(user._id));

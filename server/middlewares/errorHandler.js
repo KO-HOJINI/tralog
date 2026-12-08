@@ -19,6 +19,7 @@ const errorHandler = (err, req, res, next) => {
 
   // 몽구스 에러를 상태 코드로 바꿈 (검증 실패 400, 잘못된 id 404, 중복 409)
   // ※ AI 도움 - 몽구스 에러 이름(ValidationError, CastError)과 중복 키 코드 11000
+  //   이유: 잘못된 id를 보내면 500 에러가 나서 404로 바꾸고 싶었는데, 몽구스 에러를 구분하는 방법을 몰라 도움받음
   if (err.name === "ValidationError") {
     status = 400;
     message = Object.values(err.errors)

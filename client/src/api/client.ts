@@ -1,6 +1,10 @@
 // client.ts - 모든 API 요청이 거치는 공통 함수
 // 쿠키(JWT)를 함께 보내고, 실패하면 서버의 { title, message }로 ApiError를 던짐
 // 401(로그인 만료)이면 로그인 화면으로 이동
+//
+// ※ AI 도움 - 파일 전체 (제네릭 request<T>, ApiError 클래스, credentials: "include", 401 처리)
+//   이유: 지난학기 화면마다 흩어진 fetch를 이번 학기 서버에 맞춰 한 곳으로 모으고 싶었는데,
+//   쿠키를 함께 보내는 방법과 TypeScript로 응답 타입을 지정하는 방법을 몰라 도움받음
 
 import { API_BASE_URL } from "../config/api";
 

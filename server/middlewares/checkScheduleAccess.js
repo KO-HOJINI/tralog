@@ -6,6 +6,8 @@ const Schedule = require("../models/scheduleModel");
 const httpError = require("../utils/httpError");
 
 // 로그인한 사람이 이 일정에서 어떤 역할인지: owner | edit | read | admin | null
+// ※ AI 도움 - 주인, 일행, 관리자 순서로 역할을 판단하는 구조
+//   이유: 계획서 권한표를 코드로 옮기려 했는데, 일행 배열에서 내 역할을 찾는 방법이 막혀 도움받음
 const getRole = (schedule, user) => {
   if (String(schedule.owner) === String(user.id)) return "owner";
   const companion = schedule.companions.find((c) => String(c.user) === String(user.id));
@@ -16,6 +18,7 @@ const getRole = (schedule, user) => {
 
 // 권한 판단은 이 미들웨어 한 곳에서 (계획서 권한표)
 // ※ AI 도움 - 허용 역할을 받아 미들웨어를 만들어 돌려주는 함수 형태
+//   이유: 라우터마다 권한 검사를 복사하지 않고 한 곳에서 하고 싶었는데, 강의의 checkLogin처럼 고정된 미들웨어만 배워서 도움받음
 // allowed: 허용할 역할 목록, 예) ["owner", "edit"]
 // Model: 장소, 가계부처럼 :id가 일정이 아닌 경우 그 모델. 문서를 찾아 문서의 schedule로 권한을 확인
 const checkScheduleAccess = (allowed, Model) =>

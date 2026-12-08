@@ -20,7 +20,9 @@ const toUserJson = (user) => ({
 
 // 아이디, 비밀번호를 확인하고 사용자 문서를 돌려줌 (API 로그인과 관리자 로그인이 함께 사용)
 const findUserByLogin = async (username, password) => {
-  // 문자열이 아닌 값(객체)으로 DB 검색 조건을 바꾸지 못하게 typeof로 확인 (※ AI 도움)
+  // 문자열이 아닌 값(객체)으로 DB 검색 조건을 바꾸지 못하게 typeof로 확인
+  // ※ AI 도움 - typeof 검사
+  //   이유: 로그인에 { "$ne": null } 같은 객체를 보내면 비밀번호 없이 회원이 찾아지는 문제를 몰랐고, 검토 중 알게 되어 막는 방법을 도움받음
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     throw httpError(400, "아이디와 비밀번호를 입력해 주세요.");
   }
@@ -38,6 +40,7 @@ const findUserByLogin = async (username, password) => {
 // JWT를 만들어 httpOnly 쿠키에 담음 (ch13)
 // sameSite: "lax" - 다른 사이트에서 보낸 POST 요청에는 쿠키가 실리지 않게 함
 // ※ AI 도움 - 쿠키의 sameSite 옵션
+//   이유: 다른 사이트에서 관리자 삭제 폼을 몰래 보내는 걸 막고 싶었는데, 강의의 쿠키 옵션은 httpOnly까지만 있어 도움받음
 const setTokenCookie = (res, user) => {
   const token = jwt.sign({ id: user._id, username: user.username, role: user.role }, jwtSecret, {
     expiresIn: "1d",

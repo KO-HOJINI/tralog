@@ -1,5 +1,6 @@
 // smoke.js - 스모크 테스트: npm test
 // ※ AI 도움 - 테스트 파일 전체 (child_process로 서버 실행, fetch로 요청, assert로 결과 확인)
+//   이유: 코드를 고칠 때마다 Postman으로 70개 넘는 요청을 다시 보내기 어려워 자동으로 확인하고 싶었는데, 테스트 작성은 강의에 없어 도움받음
 // .env의 DB 주소에서 DB 이름만 tralog_test로 바꿔 서버를 띄우고, 주요 API와 권한 규칙을 요청으로 확인한다.
 // 매번 tralog_test DB를 비우고 시작하므로 실제 tralog DB에는 영향 없음
 require("dotenv").config();

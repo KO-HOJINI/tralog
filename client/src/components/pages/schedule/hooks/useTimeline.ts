@@ -2,7 +2,9 @@
 // 장소 목록 로드, 장소 삭제/메모/시간 수정, 카드 비용 추가/삭제를 서버에 저장하고 목록 상태에 반영
 // TimelineSection 컴포넌트는 화면 표시만 담당
 //
-// ※ AI 도움 - isMounted 패턴 (언마운트 후 setState 호출 방지)
+// ※ AI 도움 - 컴포넌트에서 훅으로 서버 호출 분리, isMounted 패턴 (언마운트 후 setState 호출 방지)
+//   이유: 지난학기 감점(컴포넌트에 fetch 핸들러 과밀)을 고치고 싶었는데, 훅으로 옮기는 방법과
+//   화면을 떠난 뒤 응답이 오면 생기는 경고를 막는 방법을 몰라 도움받음
 
 import { useState, useEffect } from "react";
 import type { TimelineItem, TimelineExpense } from "../timeline/TimelineSection";
@@ -48,6 +50,8 @@ export function useTimeline({
 
         // 카드에서 추가한 비용은 가계부에 detail=장소명, day=장소의 일차로 저장된다.
         // 다시 들어올 때 "장소명 + 일차"로 맞춰 카드 비용 태그를 복원한다.
+        // ※ AI 도움 - 비용 태그 복원
+        //   이유: 다시 들어와도 장소 카드에 비용이 보이게 하고 싶었는데, 가계부 데이터로 되살리는 방법을 몰라 도움받음
         const apiExpenses: (TimelineExpense & { day_number?: number })[] =
           data.expenses.map((e) => ({
             id: e._id,

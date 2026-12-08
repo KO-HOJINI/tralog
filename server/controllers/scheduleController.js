@@ -28,6 +28,8 @@ const checkSchedule = (data) => {
 };
 
 // 일정과 장소, 가계부, 사진을 함께 삭제 (관리자 삭제에서도 사용)
+// ※ AI 도움 - 연쇄 삭제
+//   이유: 일정을 지우면 딸린 장소, 지출, 사진이 DB에 남는 문제가 있었는데, MongoDB는 자동으로 지워 주지 않는다는 걸 몰라 도움받음
 const deleteScheduleCascade = async (scheduleId) => {
   await deleteAll(Place, { schedule: scheduleId });
   await deleteAll(Expense, { schedule: scheduleId });
@@ -39,6 +41,7 @@ const deleteScheduleCascade = async (scheduleId) => {
 const findMySchedules = async (userId) => {
   const owned = await Schedule.find({ owner: userId });
   // ※ AI 도움 - 배열 안 필드로 찾는 점 표기 조건 "companions.user"
+  //   이유: 내가 일행으로 들어간 일정도 찾고 싶었는데, 강의의 find는 일반 필드 조건만 다뤄서 배열 안을 찾는 방법을 도움받음
   const shared = await Schedule.find({ "companions.user": userId });
   return owned.concat(shared);
 };
@@ -133,6 +136,8 @@ const addCompanion = asyncHandler(async (req, res) => {
   if (String(schedule.owner) === String(user._id)) {
     throw httpError(400, "일정 주인은 일행으로 초대할 수 없습니다.");
   }
+  // ※ AI 도움 - 일행 배열을 복사해 바꾼 뒤 findByIdAndUpdate로 통째로 저장하는 방식
+  //   이유: 이미 있는 일행이면 권한만 바꾸고 없으면 추가하고 싶었는데, 배열 안 값 하나를 고치는 방법을 몰라 도움받음
   const companions = schedule.companions.map((c) => ({ user: c.user, role: c.role }));
   const existing = companions.find((c) => String(c.user) === String(user._id));
   if (existing) {
@@ -172,6 +177,8 @@ const copySchedule = asyncHandler(async (req, res) => {
   });
 
   // 여러 장소를 한 번에 저장 (blog/seed.js의 insertMany)
+  // ※ AI 도움 - map으로 장소마다 새 일정 id를 붙여 insertMany에 넘기는 부분
+  //   이유: 원래 장소를 새 일정에 그대로 복사하고 싶었는데, _id를 빼고 schedule만 바꿔 여러 개 저장하는 방법을 몰라 도움받음
   const places = await Place.find({ schedule: original._id });
   await Place.insertMany(
     places.map((p) => ({

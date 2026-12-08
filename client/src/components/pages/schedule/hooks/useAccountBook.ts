@@ -2,7 +2,8 @@
 // 지출 목록과 여행 인원 로드, 지출 추가/삭제를 서버에 저장하고 목록 상태에 반영
 // AccountBookSection 컴포넌트는 화면 표시만 담당
 //
-// ※ AI 도움 - isMounted 패턴 (언마운트 후 setState 호출 방지)
+// ※ AI 도움 - 컴포넌트에서 훅으로 서버 호출 분리, isMounted 패턴 (언마운트 후 setState 호출 방지)
+//   이유: 지난학기 감점(컴포넌트에 fetch 핸들러 과밀)을 고치고 싶었는데, 훅으로 옮기는 방법을 몰라 도움받음
 
 import { useState, useEffect } from "react";
 import { getSchedule } from "../../../../api/schedules";

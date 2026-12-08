@@ -8,6 +8,7 @@ require("dotenv").config();
 
 const PLACE_FIELDS = ["day", "order", "visitTime", "placeName", "memo", "lat", "lng"];
 // ※ AI 도움 - 00:00~23:59 시간 형식 정규식
+//   이유: 25:99 같은 잘못된 시간이 저장되지 않게 하고 싶었는데, 정규식을 직접 짜기 어려워 도움받음
 const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 // 장소 값 검사 (ch9처럼 컨트롤러에서 확인). 수정할 때는 보낸 값만 검사
@@ -50,6 +51,7 @@ const deletePlace = asyncHandler(async (req, res) => {
 
 //@desc 네이버 지역 검색 API 중계 (키는 서버 .env에만 보관)
 // ※ AI 도움 - 서버에서 fetch로 외부 API 호출, encodeURIComponent, 네이버 응답 형식 변환
+//   이유: 네이버 검색 키를 브라우저에 노출하지 않으려고 서버가 대신 호출하게 했는데, 서버에서 외부 API를 부르는 방법과 응답 좌표 변환을 몰라 도움받음
 //@route GET /api/places/search?query=
 const searchPlaces = asyncHandler(async (req, res) => {
   const query = req.query.query;

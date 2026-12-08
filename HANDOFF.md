@@ -12,6 +12,7 @@
 - 코드 전체 검토 + 공부용 `docs/코드설명.md` 작성 [C]: 코드는 안 바꿈. 검토에서 나온 고칠 후보는 "### 보류" 참고
 
 - 검토 수정 후보 7가지 반영 [C]: 대시보드 일정 검색창과 일정 화면 "복사" 버튼(서버 API를 화면에 연결), ScheduleList의 서버 호출과 D-Day 계산을 `useScheduleList` 훅으로 분리, useSchedule·useCompanion의 isMounted가 실제로 동작하게 수정, MapRecord 타입을 `api/types.ts`로 이동, errorHandler에 502 제목, 머리 주석 2곳 정정, AI 활용 내역에 JS 기본 문법 설명 추가
+- AI 도움 표시 전체 검토 [C]: 모든 `※ AI 도움` 아래에 `이유:`(하려던 것과 막힌 점)를 붙이고, 강의 범위지만 혼자 짜기 어려운 코드 10곳(getRole, loginAdmin, 집계, 일행 저장, 복사, 연쇄 삭제, pick, 사진 권한, api/client.ts, 비용 복원)도 표시. `docs/AI활용내역.md` 표에 이유 열 추가, ch15를 강의 근거에 추가
 
 ## 진행 중
 - 없음
@@ -32,6 +33,7 @@
 - 서버는 강의 코드 방식만 사용(사용자 결정): 쿼리는 find·findOne·findById·create·findByIdAndUpdate({new:true})·findByIdAndDelete·sort·insertMany, 스키마는 type·required·unique·default·timestamps만. 검색·포함 여부·여러 개 삭제는 JS(filter·includes, `utils/deleteAll.js`)로, enum·범위·형식 검증은 컨트롤러 if문(400)으로. 몽구스는 강의와 같은 8.x(9.x는 {new:true} 경고)
 - 사진의 schedule은 선택 항목(사용자 결정): 나만의 지도 갤러리에서 일정 없이 올린 사진은 개인 사진(올린 사람만 보고 지움). 지역 사진은 `GET /api/map/:region`
 - 로그인 쿠키에 sameSite: "lax" 추가(사용자 결정): 관리자 삭제 폼이 다른 사이트에서 몰래 제출되는 것 방지. 강의 밖이라 AI 도움 표시
+- AI 도움 표시 기준(사용자 결정 2026-12-08): 강의에 없는 것 + 강의에 있어도 학생이 짜기 어려워 보이는 것. 표시 다음 줄에 `이유:`로 하려던 것과 막힌 점을 적음. 지난학기 React 표시는 그대로
 - 서버 코드는 강의 코드처럼 보이게 정리: 주석의 가운뎃점 대신 쉼표, `?.`·`??` 대신 `req.body || {}` 구조 분해, `!(x >= 0)` 대신 isNaN
 - 화면은 PC 우선, 모바일 대응은 보류(사용자 결정 2026-12-02)
 - React 빌드 결과(`server/public/index.html`, `assets/`)는 커밋(사용자 결정): 서버만 받아도 화면이 뜨게

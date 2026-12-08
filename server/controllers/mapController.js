@@ -12,6 +12,8 @@ const EDIT = ["owner", "edit"];
 //@desc 나만의 지도: 지역별 일정 수, 다녀왔는지(visited), 대표사진
 //      다녀온 지역 = 완료했거나 종료일이 지난 일정이 있는 지역, 또는 개인 사진을 올린 지역
 //@route GET /api/map
+// ※ AI 도움 - 지역별로 일정 수와 방문 여부를 모으는 집계 로직(findRegion)
+//   이유: 일정과 개인 사진을 합쳐 지역마다 다녀왔는지 표시하고 싶었는데, 두 목록을 한 배열로 모으는 방법을 몰라 도움받음
 const getMap = asyncHandler(async (req, res) => {
   const regions = [];
   const findRegion = (name) => {
