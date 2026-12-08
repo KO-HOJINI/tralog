@@ -17,7 +17,6 @@
 
 ## 남은 일
 - 김재현에게 `server/README.md` 공유 → 김재현 담당 API(회원가입·가계부·사진·지도·검색·관리자 EJS)는 이미 구현돼 있으니 검토·Postman 테스트·보완으로 역할 조정 필요(사용자와 김재현이 결정)
-- GitHub 저장소 만들고 연결 → push (지금은 로컬 git만)
 - 실제 DB(tralog)에 관리자 계정 만들기: `cd server; npm run create-admin -- <아이디> <비밀번호>`
 - (보류) 좁은 화면에서 일행 "추가" 버튼·가계부 입력칸이 눌림(지난학기부터 있던 레이아웃). 주소창 해시를 직접 바꾸면 화면이 안 바뀜(기존 동작)
 - 결과보고서 【작성 필요】 채우기: Postman 결과(1장·6장), GitHub 주소(5장), 실제 협업 방식(1장·7장), 최종 제출일(7장). PowerPoint에서 직접 고친 뒤 PDF로 다시 저장
@@ -56,7 +55,7 @@
 - 없음
 
 ### 커밋 상태
-- 로컬 git만 사용(main). GitHub 원격 없음
+- 원격: `origin` = github.com/KO-HOJINI/tralog (공개, 지난학기 저장소). 로컬 main → 원격 `2026-2-advanced-web` 브랜치로 push(사용자 결정 2026-12-09). 원격 main은 지난학기 코드(tralog-server 포함)라 건드리지 않음, 합치거나 강제 push 금지
 
 ## 다음 명령
 - `cd server; npm install; npm test` (스모크)
