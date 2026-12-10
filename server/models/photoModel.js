@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const photoSchema = new mongoose.Schema(
   {
     // 일정에서 올린 사진이면 그 일정, 나만의 지도에서 일정 없이 올린 개인 사진이면 비어 있음
+    // ※ AI 도움 - ObjectId 타입 (scheduleModel.js와 같음)
     schedule: {
       type: mongoose.Schema.Types.ObjectId,
     },

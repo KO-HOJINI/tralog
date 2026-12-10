@@ -1,11 +1,11 @@
-// createAdmin.js - 관리자 계정 만들기: npm run create-admin -- <아이디> <비밀번호>
-// 이미 있는 아이디면 비밀번호는 그대로 두고 권한만 admin으로 바꿈 (ch12처럼 등록 화면을 따로 열지 않기 위해)
+// createAdmin.js - 관리자 계정 만들기
+// 이미 있는 아이디면 비밀번호는 그대로 두고 권한만 admin으로 바꿈
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const dbConnect = require("../config/dbConnect");
 const User = require("../models/userModel");
 
-// ※ AI 도움 - process.argv로 명령줄 인자 받기
+// ※ AI 도움 - process.argv로 명령줄 인자 받기, process.exitCode로 실패 표시
 //   이유: 관리자 등록 화면을 열어 두지 않고 명령어로만 만들고 싶었는데, 명령줄에서 값을 받는 방법을 몰라 도움받음
 const [username, password] = process.argv.slice(2);
 

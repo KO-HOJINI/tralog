@@ -1,4 +1,4 @@
-// errorHandler.js - 에러 처리 미들웨어 (ch7 강의 코드 기반)
+// errorHandler.js - 에러 처리 미들웨어
 
 const titles = {
   400: "Bad Request",
@@ -12,13 +12,12 @@ const titles = {
 };
 
 // 모든 에러가 모이는 곳: API는 { title, message } JSON, 관리자 화면은 error.ejs
-// ch7 errorhandler의 switch문을 위 titles 객체로 줄임
 const errorHandler = (err, req, res, next) => {
   let status = err.status || err.statusCode || 500;
   let message = err.message;
 
   // 몽구스 에러를 상태 코드로 바꿈 (검증 실패 400, 잘못된 id 404, 중복 409)
-  // ※ AI 도움 - 몽구스 에러 이름(ValidationError, CastError)과 중복 키 코드 11000
+  // ※ AI 도움 - 몽구스 에러 이름(ValidationError, CastError), 중복 키 코드 11000, Object.values로 검증 메시지 모으기
   //   이유: 잘못된 id를 보내면 500 에러가 나서 404로 바꾸고 싶었는데, 몽구스 에러를 구분하는 방법을 몰라 도움받음
   if (err.name === "ValidationError") {
     status = 400;
@@ -39,6 +38,9 @@ const errorHandler = (err, req, res, next) => {
   }
 
   const title = titles[status] || "Error";
+  // 주소가 /admin으로 시작하면 EJS 에러 화면, 아니면 JSON
+  // ※ AI 도움 - req.originalUrl로 관리자 화면 요청 구분
+  //   이유: React에는 JSON, 관리자 화면에는 에러 화면을 보여 주고 싶었는데, 요청 주소로 나누는 방법을 몰라 도움받음
   if (req.originalUrl.startsWith("/admin")) {
     return res.status(status).render("error",{ title, message, status });
   }

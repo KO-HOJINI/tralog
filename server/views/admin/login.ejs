@@ -1,5 +1,7 @@
-<%# login.ejs - 관리자 로그인 %>
+<!-- login.ejs - 관리자 로그인 -->
 <%- include('../include/_header') %>
+<!-- ※ AI 도움 - role="alert" (화면 읽기 프로그램이 오류 문구를 바로 읽게 함)
+     이유: 로그인 실패 문구를 눈이 불편한 사람도 알 수 있게 하고 싶었는데, 강의에 없는 속성이라 도움받음 -->
 
   <main class="login-page">
     <form action="/admin/login" method="POST" class="login box">

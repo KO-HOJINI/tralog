@@ -5,6 +5,8 @@ const mongoose = require("mongoose");
 const scheduleSchema = new mongoose.Schema(
   {
     // 일정을 만든 회원의 _id
+    // ※ AI 도움 - ObjectId 타입, 일행 내장 배열(companions), id는 String()으로 바꿔 비교
+    //   이유: 일정과 회원, 장소를 서로 연결하고 싶었는데, 강의 스키마는 String, Number, Date만 다뤄서 다른 문서의 _id를 저장하는 방법을 도움받음
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,

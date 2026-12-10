@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 // 사진 데이터를 그대로 저장하고, 원본 사진이 지워지면 함께 지움 (photoController의 deletePhotoAndCover)
 const mapCoverSchema = new mongoose.Schema(
   {
+    // ※ AI 도움 - ObjectId 타입 (scheduleModel.js와 같음)
     user: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,

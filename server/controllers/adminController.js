@@ -7,7 +7,6 @@ const Schedule = require("../models/scheduleModel");
 const MapCover = require("../models/mapCoverModel");
 const Photo = require("../models/photoModel");
 const httpError = require("../utils/httpError");
-const deleteAll = require("../utils/deleteAll");
 const { findUserByLogin, setTokenCookie } = require("./authController");
 const { deleteScheduleCascade } = require("./scheduleController");
 
@@ -126,8 +125,8 @@ const deleteUser = asyncHandler(async (req, res) => {
     const companions = s.companions.filter((c) => String(c.user) !== String(user._id));
     await Schedule.findByIdAndUpdate(s._id, { companions });
   }
-  await deleteAll(Photo, { uploader: user._id, schedule: null });
-  await deleteAll(MapCover, { user: user._id });
+  await Photo.deleteMany({ uploader: user._id, schedule: null });
+  await MapCover.deleteMany({ user: user._id });
   await User.findByIdAndDelete(user._id);
   res.redirect("/admin/users");
 });

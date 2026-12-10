@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const jwtSecret = process.env.JWT_SECRET;
 
-// 관리자 화면용 (ch13 checkLogin과 같은 흐름): 로그인 안 했거나 admin이 아니면 관리자 로그인 화면으로
+// 관리자 화면용: 로그인 안 했거나 admin이 아니면 관리자 로그인 화면으로
 const checkAdmin = (req, res, next) => {
   // 로그아웃 후 [뒤로 가기]로 이전 화면이 보이지 않게 캐시를 막음
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");

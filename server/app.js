@@ -19,12 +19,12 @@ app.set("views", path.join(__dirname, "views"));
 dbConnect();
 
 // 사진을 Base64 글자로 보내서 기본 크기 제한(100kb)을 10mb로 늘림
-// ※ AI 도움 - express.json의 limit 옵션
+// ※ AI 도움 - express.json, express.urlencoded의 limit 옵션
 //   이유: 사진을 Base64 글자로 보내려 했는데, 기본 크기 제한(100kb)을 늘리는 방법을 몰라 도움받음
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
-// 관리자 화면 폼(POST)에서 ?_method=DELETE로 DELETE 요청 보내기 (ch11)
+// 관리자 화면 폼(POST)에서 ?_method=DELETE로 DELETE 요청 보내기
 app.use(methodOverride("_method"));
 // React 빌드 결과(public/index.html, assets)와 관리자 화면 CSS
 app.use(express.static(path.join(__dirname, "public")));

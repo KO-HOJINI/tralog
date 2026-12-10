@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 
 const placeSchema = new mongoose.Schema(
   {
+    // ※ AI 도움 - ObjectId 타입 (scheduleModel.js와 같음)
     schedule: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,

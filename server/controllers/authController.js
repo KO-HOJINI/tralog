@@ -1,4 +1,4 @@
-// authController.js - 회원가입, 로그인, 로그아웃 (ch12, ch13 강의 코드 기반)
+// authController.js - 회원가입, 로그인, 로그아웃
 
 const asyncHandler = require("express-async-handler");
 const bcrypt = require("bcrypt");
@@ -37,7 +37,7 @@ const findUserByLogin = async (username, password) => {
   return user;
 };
 
-// JWT를 만들어 httpOnly 쿠키에 담음 (ch13)
+// JWT를 만들어 httpOnly 쿠키에 담음
 // sameSite: "lax" - 다른 사이트에서 보낸 POST 요청에는 쿠키가 실리지 않게 함
 // ※ AI 도움 - 쿠키의 sameSite 옵션
 //   이유: 다른 사이트에서 관리자 삭제 폼을 몰래 보내는 걸 막고 싶었는데, 강의의 쿠키 옵션은 httpOnly까지만 있어 도움받음
@@ -53,6 +53,8 @@ const setTokenCookie = (res, user) => {
 const registerUser = asyncHandler(async (req, res) => {
   // Express 5는 본문이 없으면 req.body가 undefined라서 || {}
   const { username, password, password2, name, birth, email } = req.body || {};
+  // ※ AI 도움 - typeof 검사 (로그인과 같은 이유)
+  //   이유: 아이디에 객체가 들어와 DB 검색 조건이 바뀌지 않게 문자열만 받고 싶었는데, 값의 종류를 확인하는 방법을 몰라 도움받음
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     throw httpError(400, "아이디와 비밀번호를 입력해 주세요.");
   }

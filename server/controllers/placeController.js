@@ -11,7 +11,7 @@ const PLACE_FIELDS = ["day", "order", "visitTime", "placeName", "memo", "lat", "
 //   이유: 25:99 같은 잘못된 시간이 저장되지 않게 하고 싶었는데, 정규식을 직접 짜기 어려워 도움받음
 const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
-// 장소 값 검사 (ch9처럼 컨트롤러에서 확인). 수정할 때는 보낸 값만 검사
+// 장소 값 검사. 수정할 때는 보낸 값만 검사
 const checkPlace = (data) => {
   if (data.day !== undefined && (isNaN(data.day) || data.day < 1)) {
     throw httpError(400, "day는 1 이상이어야 합니다.");

@@ -6,7 +6,7 @@ const Schedule = require("../models/scheduleModel");
 const httpError = require("../utils/httpError");
 
 // 로그인한 사람이 이 일정에서 어떤 역할인지: owner | edit | read | admin | null
-// ※ AI 도움 - 주인, 일행, 관리자 순서로 역할을 판단하는 구조
+// ※ AI 도움 - 주인, 일행, 관리자 순서로 역할을 판단하는 구조, String()으로 id 비교
 //   이유: 계획서 권한표를 코드로 옮기려 했는데, 일행 배열에서 내 역할을 찾는 방법이 막혀 도움받음
 const getRole = (schedule, user) => {
   if (String(schedule.owner) === String(user.id)) return "owner";

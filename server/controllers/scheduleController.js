@@ -8,14 +8,13 @@ const Photo = require("../models/photoModel");
 const User = require("../models/userModel");
 const httpError = require("../utils/httpError");
 const pick = require("../utils/pick");
-const deleteAll = require("../utils/deleteAll");
 const { deletePhotoAndCover } = require("./photoController");
 
 const SCHEDULE_FIELDS = ["title", "region", "startDate", "endDate", "status"];
 const STATUS = ["planning", "completed"];
 const ROLES = ["read", "edit"];
 
-// 일정 값 검사 (ch9처럼 컨트롤러에서 확인). data는 저장될 값 전체
+// 일정 값 검사. data는 저장될 값 전체
 const checkSchedule = (data) => {
   if (!data.title || !data.region || !data.startDate || !data.endDate) {
     throw httpError(400, "제목, 지역, 시작일, 종료일을 모두 입력해 주세요.");
@@ -32,8 +31,8 @@ const checkSchedule = (data) => {
 // ※ AI 도움 - 연쇄 삭제
 //   이유: 일정을 지우면 딸린 장소, 지출, 사진이 DB에 남는 문제가 있었는데, MongoDB는 자동으로 지워 주지 않는다는 걸 몰라 도움받음
 const deleteScheduleCascade = async (scheduleId) => {
-  await deleteAll(Place, { schedule: scheduleId });
-  await deleteAll(Expense, { schedule: scheduleId });
+  await Place.deleteMany({ schedule: scheduleId });
+  await Expense.deleteMany({ schedule: scheduleId });
   const photos = await Photo.find({ schedule: scheduleId });
   for (const photo of photos) {
     await deletePhotoAndCover(photo);
@@ -125,6 +124,8 @@ const deleteSchedule = asyncHandler(async (req, res) => {
 const addCompanion = asyncHandler(async (req, res) => {
   const { username } = req.body || {};
   const role = (req.body && req.body.role) || "read";
+  // ※ AI 도움 - typeof 검사
+  //   이유: 아이디에 객체가 들어와 DB 검색 조건이 바뀌지 않게 문자열만 받고 싶었는데, 값의 종류를 확인하는 방법을 몰라 도움받음
   if (typeof username !== "string" || !username) {
     throw httpError(400, "초대할 아이디를 입력해 주세요.");
   }
@@ -180,7 +181,7 @@ const copySchedule = asyncHandler(async (req, res) => {
     endDate: original.endDate,
   });
 
-  // 여러 장소를 한 번에 저장 (blog/seed.js의 insertMany)
+  // 여러 장소를 insertMany로 한 번에 저장
   // ※ AI 도움 - map으로 장소마다 새 일정 id를 붙여 insertMany에 넘기는 부분
   //   이유: 원래 장소를 새 일정에 그대로 복사하고 싶었는데, _id를 빼고 schedule만 바꿔 여러 개 저장하는 방법을 몰라 도움받음
   const places = await Place.find({ schedule: original._id });

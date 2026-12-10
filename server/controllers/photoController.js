@@ -5,7 +5,6 @@ const asyncHandler = require("express-async-handler");
 const Photo = require("../models/photoModel");
 const Schedule = require("../models/scheduleModel");
 const MapCover = require("../models/mapCoverModel");
-const deleteAll = require("../utils/deleteAll");
 const httpError = require("../utils/httpError");
 const { getRole } = require("../middlewares/checkScheduleAccess");
 
@@ -25,13 +24,15 @@ const canDeletePhoto = async (photo, user) => {
   return EDIT.includes(getRole(schedule, user));
 };
 
-// 사진을 지우고, 그 사진을 대표사진으로 쓰던 지도에서도 뺌 (지난학기처럼 지운 사진이 지도에 남지 않게)
+// 사진을 지우고, 그 사진을 대표사진으로 쓰던 지도에서도 뺌
 // 같은 지역에 똑같은 사진이 남아 있으면 대표사진은 그대로 둠 (일정 삭제에서도 사용)
+// ※ AI 도움 - 사진 삭제 때 대표사진도 함께 정리
+//   이유: 대표사진은 사진을 복사해 따로 저장해서 원본을 지워도 지도에 남았는데, 같은 사진이 남았는지 확인해 지우는 방법을 도움받음
 const deletePhotoAndCover = async (photo) => {
   await Photo.findByIdAndDelete(photo._id);
   const same = await Photo.findOne({ region: photo.region, imageData: photo.imageData });
   if (!same) {
-    await deleteAll(MapCover, { region: photo.region, imageData: photo.imageData });
+    await MapCover.deleteMany({ region: photo.region, imageData: photo.imageData });
   }
 };
 

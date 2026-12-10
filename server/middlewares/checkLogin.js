@@ -5,7 +5,7 @@ require("dotenv").config();
 const httpError = require("../utils/httpError");
 const jwtSecret = process.env.JWT_SECRET;
 
-// ch13 checkLogin을 API용으로 바꿈: 화면 이동(redirect) 대신 401 JSON을 보내면 React가 로그인 화면으로 이동
+// redirect 대신 401 JSON을 보내면 React가 로그인 화면으로 이동
 const checkLogin = (req, res, next) => {
   const token = req.cookies.token;
   if (!token) {
